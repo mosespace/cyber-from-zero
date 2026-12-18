@@ -17,7 +17,7 @@ jobs:
     name: Type-check and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # pnpm is pinned by the "packageManager" field in package.json, so CI uses the same version as everyone else
       - uses: pnpm/action-setup@v4
@@ -45,7 +45,7 @@ jobs:
     name: Check course content
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
