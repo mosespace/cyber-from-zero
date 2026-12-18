@@ -37,8 +37,13 @@ export default function Header({ items }: { items: SearchItem[] }) {
   return (
     <header className="header">
       <div className="container">
-        <Link href="/" className="logo" onClick={() => setOpen(false)}>
-          <LogoMark /> Cyber From Zero
+        <Link
+          href="/"
+          className="logo"
+          aria-label="Cyber From Zero, home"
+          onClick={() => setOpen(false)}
+        >
+          <LogoMark /> <span className="logo-text">Cyber From Zero</span>
         </Link>
         <nav className={`nav ${open ? "open" : ""}`} aria-label="Main">
           {links.map(([href, label]) => (
@@ -51,6 +56,7 @@ export default function Header({ items }: { items: SearchItem[] }) {
               {label}
             </Link>
           ))}
+          <LivePill className="in-menu" />
         </nav>
         <div className="hdr-right">
           <LivePill className="in-header" />

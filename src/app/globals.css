@@ -287,7 +287,7 @@ svg {
 .menu-btn {
   display: none;
 }
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
   .nav {
     display: none;
     position: absolute;
@@ -449,7 +449,9 @@ svg {
 
 /* ---------- sections ---------- */
 .section {
-  padding: 84px 0 0;
+  /* Top only. A shorthand like "84px 0 0" also wiped the 22px side padding that
+     .container gives to elements that use both classes (class="section container"). */
+  padding-top: 84px;
   position: relative;
 }
 .how-grid {
@@ -2803,7 +2805,7 @@ h4,
     animation: none;
   }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .live-pill.in-header {
     display: none;
   }
@@ -2863,4 +2865,74 @@ h4,
 }
 .next-card .go {
   margin-top: auto;
+}
+
+/* The live count where phones can see it: in the hero and at the bottom of the open menu */
+.live-pill.in-hero,
+.live-pill.in-menu {
+  display: none;
+}
+@media (max-width: 1240px) {
+  .live-pill.in-hero {
+    display: flex;
+    width: fit-content;
+    margin: 12px 0 4px; /* its own line, lined up with the tag above */
+  }
+}
+@media (max-width: 1060px) {
+  .nav .live-pill.in-menu {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .live-pill {
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+}
+
+/* On a dark banner the pill needs light colours */
+.final .live-pill {
+  color: #d9d9ea;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.final .live-pill b {
+  color: #fff;
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  /* the widget already draws its own card, so do not wrap it in a second one */
+  .try-card.pop {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  /* decorative shapes sat on top of the headline and the button */
+  .final > :not(.container) {
+    display: none;
+  }
+}
+
+/* Small phones: keep every header button on screen */
+@media (max-width: 400px) {
+  .header .container {
+    gap: 10px;
+  }
+  .hdr-right {
+    gap: 6px;
+  }
+  .logo {
+    font-size: 16px;
+    gap: 7px;
+  }
+}
+@media (max-width: 345px) {
+  .logo-text {
+    display: none; /* the shield stays, and the link keeps its label for screen readers */
+  }
 }

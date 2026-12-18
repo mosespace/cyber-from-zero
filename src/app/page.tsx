@@ -177,6 +177,7 @@ export default function Home() {
             <span className="eyebrow">
               <i /> Free · No experience needed
             </span>
+            <LivePill className="in-hero" />
             <h1>
               Learn cyber&shy;security <span className="hl">from zero.</span>
             </h1>
@@ -340,7 +341,7 @@ export default function Home() {
           <div>
             <h2 className="section-title">Try a lesson idea right now</h2>
             <p className="lede">
-              How long would it take to guess your password? Type one on the right. It never leaves
+              How long would it take to guess your password? Type one in the box. It never leaves
               your browser.
             </p>
             <ul className="tips">
