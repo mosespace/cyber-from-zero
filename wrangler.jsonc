@@ -17,4 +17,13 @@
     "bindings": [{ "name": "PRESENCE", "class_name": "Presence" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Presence"] }],
+
+  // Pull request previews (`wrangler preview`). Each preview gets its OWN live-count room, so test
+  // visitors never show up in the real number. The Worker reads env.PRESENCE, so the binding must be
+  // repeated here, or a preview fails with error 1101.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "PRESENCE", "class_name": "Presence" }],
+    },
+  },
 }

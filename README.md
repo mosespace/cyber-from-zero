@@ -154,7 +154,7 @@ Each open, visible page keeps a WebSocket to `/api/presence`. One Durable Object
 - Someone with two visible windows counts twice, and a whole classroom behind one address counts as up to 4. It is an honest "roughly how many", not an exact headcount.
 - If the count is unavailable (offline, `pnpm run dev`, or the Worker is down) nothing is shown. We never display an invented number.
 - Locally, `pnpm run preview` runs the Worker and the object, so you can see it.
-- The first `pnpm run deploy` creates the object (the migration in `wrangler.jsonc`). Run it by hand once before pull request previews, because preview uploads cannot create new objects.
+- The first `pnpm run deploy` creates the object (the migration in `wrangler.jsonc`). Every pull request preview gets its own separate object (the `previews` block), so test visitors never change the real number.
 
 ### Automatic deploys and pull request previews
 
@@ -164,12 +164,14 @@ Connect the repository to the `cfz` project and Cloudflare does the rest (Worker
 2. In Cloudflare, open Workers & Pages → `cfz` → Settings → Builds → **Connect** and pick this repository.
 3. Use these commands:
 
-   | Setting                          | Value                                |
-   | -------------------------------- | ------------------------------------ |
-   | Build command                    | `pnpm run build`                     |
-   | Deploy command                   | `pnpm exec wrangler deploy`          |
-   | Non-production branch deploy cmd | `pnpm exec wrangler versions upload` |
-   | Production branch                | `main`                               |
+   | Setting                          | Value                        |
+   | -------------------------------- | ---------------------------- |
+   | Build command                    | `pnpm run build`             |
+   | Deploy command                   | `pnpm exec wrangler deploy`  |
+   | Non-production branch deploy cmd | `pnpm exec wrangler preview` |
+   | Production branch                | `main`                       |
+
+Use `wrangler preview` (not `wrangler versions upload`) for non-production branches. A preview gets its own isolated storage, while an uploaded version would run against the real production data.
 
 Every merge to `main` goes live. Every pull request gets a preview build, and Cloudflare comments the link on the pull request, so reviewers can click through the change before it reaches `main`. The normal CI checks in `.github/workflows/ci.yml` still run on every pull request.
 
