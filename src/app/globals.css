@@ -2665,7 +2665,6 @@ h4,
 
 /* Landing page: try it, labs, FAQ */
 .try-card {
-  max-width: 640px;
   padding: 20px;
   background: #fff;
   border: 3px solid var(--ink);
@@ -2702,9 +2701,15 @@ h4,
 }
 .faq {
   display: grid;
-  gap: 12px;
-  max-width: 760px;
-  margin-top: 16px;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: start; /* opening one question must not stretch its neighbour */
+  gap: 14px 22px;
+  margin-top: 20px;
+}
+@media (max-width: 800px) {
+  .faq {
+    grid-template-columns: 1fr;
+  }
 }
 .faq details {
   padding: 14px 18px;
@@ -2760,4 +2765,102 @@ h4,
   .to-top {
     transition: none;
   }
+}
+
+/* Live "learning now" note */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1.5px solid #d9cfb8;
+  border-radius: 999px;
+}
+.live-pill b {
+  color: var(--ink);
+}
+.live-pill i {
+  width: 8px;
+  height: 8px;
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(39, 211, 162, 0.55);
+  animation: live-dot 2.6s ease-out infinite;
+}
+@keyframes live-dot {
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px rgba(39, 211, 162, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-pill i {
+    animation: none;
+  }
+}
+@media (max-width: 1100px) {
+  .live-pill.in-header {
+    display: none;
+  }
+}
+
+/* Landing page: two columns instead of a half-empty row */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.split .section-title {
+  margin-top: 0;
+}
+.tips {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.tips li {
+  padding-left: 22px;
+  position: relative;
+  color: var(--muted);
+}
+.tips li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.tips b {
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+.next-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: repeating-linear-gradient(135deg, #fff 0 14px, #fffaf0 14px 28px);
+  border-style: dashed;
+}
+.next-card .pill {
+  background: var(--c);
+}
+.next-card .go {
+  margin-top: auto;
 }

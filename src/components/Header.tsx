@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogoMark, Flame, Bolt } from "./shapes";
+import LivePill from "./LivePill";
 import SearchModal, { type SearchItem } from "./SearchModal";
 import { streakOf, useStore } from "@/lib/store";
 
@@ -52,6 +53,7 @@ export default function Header({ items }: { items: SearchItem[] }) {
           ))}
         </nav>
         <div className="hdr-right">
+          <LivePill className="in-header" />
           <button className="icon-btn" onClick={() => setSearch(true)} aria-label="Search">
             <svg
               width="16"

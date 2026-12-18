@@ -83,6 +83,7 @@ Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **
 - **Flashcards** that bring back the words you miss, and a searchable **glossary**
 - **My notes and Save for later** on every lesson, plus a **backup file** you can download and restore
 - **Installable and offline-ready:** add it to your home screen, and press "Download for offline" on the progress page to read every lesson without internet (narration audio still needs a connection)
+- **A live "learning now" count** with no accounts (see below). It simply hides itself when it cannot be measured
 - **XP, levels, day streaks and 8 badges**, saved in your browser only (no accounts, no tracking)
 - **Interactive widgets**: a Caesar cipher playground and a password strength meter
 - **SVG diagrams** drawn in code: CIA triad, OSI layers, HTTP flow, password cracking time and more
@@ -142,7 +143,18 @@ npm run preview         # build, then test locally in Cloudflare's runtime
 npm run deploy          # build and publish (run this once by hand to create the project)
 ```
 
-`wrangler.jsonc` sets the project name and points to the `out/` folder. Response headers (caching, security, the service worker) live in `public/_headers`.
+`wrangler.jsonc` sets the project name, points to the `out/` folder and adds one small Worker (`worker/index.js`) for the live count. Response headers (caching, security, the service worker) live in `public/_headers`.
+
+### The live "learning now" count
+
+Each open, visible page keeps a WebSocket to `/api/presence`. One Durable Object counts the open connections and shares the number every couple of seconds. It needs no accounts and no cookies, and nothing is saved: there is no database or history, only the number of connections open right now.
+
+- A tab that is in the background does not count, and a tab closed means the number drops.
+- To stop one address from inflating the number, each network address counts at most 4 connections. The address is turned into a short one-way fingerprint that lives in memory only while the page is open.
+- Someone with two visible windows counts twice, and a whole classroom behind one address counts as up to 4. It is an honest "roughly how many", not an exact headcount.
+- If the count is unavailable (offline, `npm run dev`, or the Worker is down) nothing is shown. We never display an invented number.
+- Locally, `npm run preview` runs the Worker and the object, so you can see it.
+- The first `npm run deploy` creates the object (the migration in `wrangler.jsonc`). Run it by hand once before pull request previews, because preview uploads cannot create new objects.
 
 ### Automatic deploys and pull request previews
 

@@ -75,7 +75,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/audio/") || url.pathname === "/sw.js") return; // let the browser handle these
+  if (
+    url.pathname.startsWith("/audio/") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname === "/sw.js"
+  )
+    return; // let the browser handle these
   if (request.headers.has("range")) return;
   event.respondWith(isStatic(url) ? cacheFirst(request) : networkFirst(request));
 });

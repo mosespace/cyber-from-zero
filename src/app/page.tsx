@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getModules, LEVELS, totals } from "@/lib/content";
 import { getCheatsheets, getLabs } from "@/lib/extras";
 import { formatMinutes } from "@/lib/duration";
+import LivePill from "@/components/LivePill";
 import PasswordMeter from "@/components/widgets/PasswordMeter";
 import { glossary } from "@/data/glossary";
 import ModuleCard from "@/components/ModuleCard";
@@ -111,6 +112,24 @@ const faq = [
   {
     q: "Can I help improve it?",
     a: "Please do. Most contributions are just Markdown files. Fixing a typo or adding a quiz question is a great first step.",
+  },
+];
+
+/** Shown after the last level, so its row of cards is never left half empty. */
+const nextSteps = [
+  {
+    t: "Test yourself",
+    d: "A mixed 10-question challenge from every module. Earn XP for each win.",
+    href: "/practice",
+    c: "#27D3A2",
+    k: "Next step",
+  },
+  {
+    t: "Flip some flashcards",
+    d: "The words you miss come back first, so they finally stick.",
+    href: "/flashcards",
+    c: "#B9A2FF",
+    k: "Next step",
   },
 ];
 
@@ -268,6 +287,21 @@ export default function Home() {
               {g.items.map((m) => (
                 <ModuleCard key={m.slug} mod={m} />
               ))}
+              {g === groups[groups.length - 1] &&
+                g.items.length % 3 !== 0 &&
+                nextSteps.slice(0, 3 - (g.items.length % 3)).map((n) => (
+                  <Link
+                    key={n.t}
+                    href={n.href}
+                    className="mod-card next-card pop"
+                    style={{ ["--c" as string]: n.c }}
+                  >
+                    <span className="pill">{n.k}</span>
+                    <h3>{n.t}</h3>
+                    <p>{n.d}</p>
+                    <b className="go">Let’s go →</b>
+                  </Link>
+                ))}
             </div>
           </div>
         ))}
@@ -302,18 +336,33 @@ export default function Home() {
       </section>
 
       <section className="section container" id="try">
-        <h2 className="section-title">Try a lesson idea right now</h2>
-        <p className="lede">
-          How long would it take to guess your password? Type one below. It never leaves your
-          browser.
-        </p>
-        <div className="try-card pop">
-          <PasswordMeter />
+        <div className="split">
+          <div>
+            <h2 className="section-title">Try a lesson idea right now</h2>
+            <p className="lede">
+              How long would it take to guess your password? Type one on the right. It never leaves
+              your browser.
+            </p>
+            <ul className="tips">
+              <li>
+                <b>Length beats tricks.</b> Every extra character multiplies the work for an
+                attacker.
+              </li>
+              <li>
+                <b>Use a passphrase.</b> Four random words are strong and easy to remember.
+              </li>
+              <li>
+                <b>Never reuse one.</b> A password manager remembers them all for you.
+              </li>
+            </ul>
+            <Link href="/modules/cryptography" className="btn">
+              Open the Passwords module →
+            </Link>
+          </div>
+          <div className="try-card pop">
+            <PasswordMeter />
+          </div>
         </div>
-        <p className="try-note">
-          This is from the <Link href="/modules/cryptography">Passwords and Cryptography</Link>{" "}
-          module. Longer beats clever.
-        </p>
       </section>
 
       <section className="section container" id="labs">
@@ -364,6 +413,9 @@ export default function Home() {
             Your first lesson takes {first} {first === 1 ? "minute" : "minutes"}.
           </h2>
           <p>No sign-up. No cost. Your progress stays in your browser.</p>
+          <p>
+            <LivePill />
+          </p>
           <Link href="/path" className="btn sun">
             Open the learning path →
           </Link>
