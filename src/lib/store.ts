@@ -11,6 +11,7 @@ export type State = {
   awarded: string[]; // one-time XP rewards already given
   notes: Record<string, string>; // your own notes per lesson id
   saved: string[]; // lessons bookmarked for later
+  earned: string[]; // badges won once. New lessons never take a badge away
 };
 
 const KEY = "cfz-v2";
@@ -23,6 +24,7 @@ const EMPTY: State = {
   awarded: [],
   notes: {},
   saved: [],
+  earned: [],
 };
 
 let cache: { raw: string | null; state: State } | null = null;
@@ -164,8 +166,27 @@ export function importProgress(text: string): string | null {
     xp: d.xp,
     notes: isStringMap(d.notes) ? d.notes : {},
     saved: isStrings(d.saved) ? d.saved : [],
+    earned: isStrings(d.earned) ? d.earned : [],
   });
   return null;
+}
+
+/** Remembers badges the learner has won, so adding lessons to the course later never takes them away. */
+export function rememberBadges(ids: string[]) {
+  const s = load();
+  const fresh = ids.filter((id) => !s.earned.includes(id));
+  if (fresh.length) save({ ...s, earned: [...s.earned, ...fresh] });
+}
+
+/**
+ * The lesson to suggest next: the first unfinished one AFTER the furthest lesson the learner has done.
+ * A lesson added earlier in the course later on does not steal their place. If nothing is left ahead,
+ * we go back to the first one they skipped.
+ */
+export function nextLessonId(ids: string[], done: string[]) {
+  const doneSet = new Set(done);
+  const last = ids.reduce((at, id, i) => (doneSet.has(id) ? i : at), -1);
+  return ids.slice(last + 1).find((id) => !doneSet.has(id)) ?? ids.find((id) => !doneSet.has(id));
 }
 
 export function resetAll() {
@@ -196,12 +217,13 @@ export type ModuleIds = { slug: string; title: string; color: string; ids: strin
 
 export function computeBadges(s: State, mods: ModuleIds[]) {
   const total = mods.reduce((n, m) => n + m.ids.length, 0);
-  const lessons = s.done.length;
+  const every = new Set(mods.flatMap((m) => m.ids));
+  const lessons = s.done.filter((id) => every.has(id)).length; // ignore lessons that were removed or renamed
   const known = Object.values(s.cards).filter((b) => b >= 1).length;
   const perfect = Object.entries(s.quiz).some(([k, v]) => k.startsWith("quiz:") && v >= 5);
   const finished = mods.filter((m) => m.ids.every((id) => s.done.includes(id)));
   const streak = streakOf(s.days);
-  return [
+  const list = [
     {
       id: "first",
       title: "First step",
@@ -267,4 +289,6 @@ export function computeBadges(s: State, mods: ModuleIds[]) {
       earned: total > 0 && lessons >= total,
     },
   ] as const;
+  // A badge stays won, even if lessons are added later and the live numbers no longer reach it.
+  return list.map((b) => ({ ...b, earned: b.earned || s.earned.includes(b.id) }));
 }

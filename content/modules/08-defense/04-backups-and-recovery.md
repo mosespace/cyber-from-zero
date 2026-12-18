@@ -1,6 +1,7 @@
 ---
 title: Backups and Recovery
 summary: Plan for the day something breaks, so you can bounce back fast.
+added: 2026-12-18
 ---
 
 Even good defences fail sometimes. Disks die, laptops get lost, and attacks happen. A backup is how you get your work, and your calm, back.

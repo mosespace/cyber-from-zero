@@ -1,6 +1,7 @@
 ---
 title: HTTPS and Certificates
 summary: How your browser makes a private connection and checks that a website is who it claims to be.
+added: 2026-12-18
 ---
 
 The little padlock in your browser stands for **HTTPS**. It does two jobs: it keeps the conversation private, and it proves which website you are talking to.

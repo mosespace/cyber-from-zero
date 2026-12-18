@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useStore } from "@/lib/store";
+import { nextLessonId, useStore } from "@/lib/store";
+import NewBadge from "./NewBadge";
 import ModuleIcon from "./ModuleIcon";
 import { Star } from "./shapes";
 
@@ -11,7 +12,8 @@ export type TrailModule = {
   color: string;
   order: number;
   level: string;
-  lessons: { slug: string; title: string; minutes: number }[];
+  added?: string;
+  lessons: { slug: string; title: string; minutes: number; added?: string }[];
 };
 
 const DX = [0, 74, 112, 74, 0, -74, -112, -74];
@@ -19,7 +21,7 @@ const DX = [0, 74, 112, 74, 0, -74, -112, -74];
 export default function PathTrail({ modules }: { modules: TrailModule[] }) {
   const { done } = useStore();
   const all = modules.flatMap((m) => m.lessons.map((l) => `${m.slug}/${l.slug}`));
-  const current = all.find((id) => !done.includes(id));
+  const current = nextLessonId(all, done);
   let n = 0;
 
   return (
@@ -45,7 +47,10 @@ export default function PathTrail({ modules }: { modules: TrailModule[] }) {
                 <small>
                   Module {m.order} · {m.level}
                 </small>
-                <h2>{m.title}</h2>
+                <h2>
+                  {m.title}
+                  <NewBadge added={m.added} />
+                </h2>
                 <small>
                   {finished}/{m.lessons.length} lessons
                 </small>
@@ -72,6 +77,7 @@ export default function PathTrail({ modules }: { modules: TrailModule[] }) {
                   </Link>
                   <span className="t-label">
                     {l.title}
+                    <NewBadge added={l.added} />
                     <small>{l.minutes} min</small>
                   </span>
                 </div>

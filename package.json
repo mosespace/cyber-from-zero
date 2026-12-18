@@ -13,6 +13,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
+    "content:lock": "node scripts/lock-content.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

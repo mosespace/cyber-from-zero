@@ -1,3 +1,4 @@
+import NewBadge from "@/components/NewBadge";
 import { formatMinutes } from "@/lib/duration";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -81,7 +82,10 @@ export default async function ModulePage({ params }: Props) {
                 <Link key={l.slug} href={`/learn/${mod.slug}/${l.slug}`} className="les-row pop">
                   <LessonStatus id={`${mod.slug}/${l.slug}`} n={l.order} />
                   <span>
-                    <b>{l.title}</b>
+                    <b>
+                      {l.title}
+                      <NewBadge added={l.added} />
+                    </b>
                     <small>
                       {l.summary} · {l.minutes} min
                     </small>

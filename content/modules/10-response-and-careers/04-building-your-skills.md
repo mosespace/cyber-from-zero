@@ -1,6 +1,7 @@
 ---
 title: Building Your Skills
 summary: A practical way to keep learning after this course, without burning out.
+added: 2026-12-18
 ---
 
 You finished the basics. What now? The best learners follow a simple loop: learn a little, build something, show it, repeat.

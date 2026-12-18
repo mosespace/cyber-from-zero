@@ -124,6 +124,17 @@ Rules the site relies on:
   New ones go in `src/components/charts/` or `src/components/widgets/` and are registered in
   `charts/index.tsx` or `Markdown.tsx`.
 
+### Adding to a course people are already learning
+
+Learners' progress is saved in their browser against each lesson's **slug** (the file name without its number). Please follow these rules so nobody loses progress or gets surprised:
+
+- **Never rename or delete a released lesson or module folder.** You may change its number and its title. `npm run check:content` fails if a released one disappears (the list is in `content/released.json`).
+- **New content needs `added: YYYY-MM-DD`** in its front matter (use today's date). Learners see a "New" tag for 30 days.
+- **Modules are shown by level first** (Beginner, then Intermediate, then Advanced), then by folder number. A new Beginner module appears with the Beginner modules, not at the end. Set `level` to exactly one of those three words.
+- To add a lesson to an existing module, give it the next number. Inserting one in the middle is fine too, because "Continue" always resumes after the last lesson the learner finished.
+
+Maintainers: when a release goes out, run `npm run content:lock` and commit `content/released.json`. It only adds entries.
+
 ### Add quiz questions
 
 Each module has a `quiz.json` with an array of questions:
@@ -165,7 +176,7 @@ explicitly allow testing. See the safety rules below.
 This is a larger change, so please open an issue first. You will need:
 
 1. A folder `content/modules/NN-name/` with `index.md`, lessons and `quiz.json`.
-2. The front matter in `index.md`: `title`, `color`, `level`, `blurb`.
+2. The front matter in `index.md`: `title`, `color`, `level` (Beginner, Intermediate or Advanced), `blurb` and `added`.
 3. An icon case in `src/components/ModuleIcon.tsx` (a simple geometric drawing).
 4. Video search links in `src/data/resources.ts` and glossary terms.
 

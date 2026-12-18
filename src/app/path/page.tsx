@@ -11,8 +11,14 @@ export default function PathPage() {
     title: m.title,
     color: m.color,
     order: m.order,
+    added: m.added,
     level: m.level,
-    lessons: m.lessons.map((l) => ({ slug: l.slug, title: l.title, minutes: l.minutes })),
+    lessons: m.lessons.map((l) => ({
+      slug: l.slug,
+      title: l.title,
+      minutes: l.minutes,
+      added: l.added,
+    })),
   }));
   return (
     <div className="container">

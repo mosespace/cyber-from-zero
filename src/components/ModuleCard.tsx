@@ -1,6 +1,7 @@
 import { formatMinutes } from "@/lib/duration";
 import Link from "next/link";
 import type { Module } from "@/lib/content";
+import NewBadge from "./NewBadge";
 import ModuleIcon from "./ModuleIcon";
 import ProgressBar from "./ProgressBar";
 
@@ -17,7 +18,10 @@ export default function ModuleCard({ mod }: { mod: Module }) {
         </span>
         <span className="no">{String(mod.order).padStart(2, "0")}</span>
       </div>
-      <h3>{mod.title}</h3>
+      <h3>
+        {mod.title}
+        <NewBadge added={mod.added} />
+      </h3>
       <p>{mod.blurb}</p>
       <div className="meta">
         <span className="pill">{mod.level}</span>

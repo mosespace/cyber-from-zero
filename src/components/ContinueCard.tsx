@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useStore } from "@/lib/store";
+import { nextLessonId, useStore } from "@/lib/store";
 import ModuleIcon from "./ModuleIcon";
 
 export type FlatLesson = {
@@ -15,7 +15,11 @@ export type FlatLesson = {
 
 export default function ContinueCard({ lessons }: { lessons: FlatLesson[] }) {
   const { done } = useStore();
-  const next = lessons.find((l) => !done.includes(l.id));
+  const nextId = nextLessonId(
+    lessons.map((l) => l.id),
+    done,
+  );
+  const next = lessons.find((l) => l.id === nextId);
   const started = done.length > 0;
   if (!next)
     return done.length ? (

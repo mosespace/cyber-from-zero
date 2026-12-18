@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   computeBadges,
   exportProgress,
   importProgress,
   levelOf,
+  rememberBadges,
   resetAll,
   streakOf,
   todayKey,
@@ -55,6 +56,16 @@ export default function DashboardClient({
   const { level, into } = levelOf(s.xp);
   const streak = streakOf(s.days);
   const badges = computeBadges(s, modules);
+  const everyId = new Set(modules.flatMap((m) => m.ids));
+  const doneCount = s.done.filter((id) => everyId.has(id)).length;
+  const earnedKey = badges
+    .filter((b) => b.earned)
+    .map((b) => b.id)
+    .join();
+  // Keep a record of badges won, so they are never lost when new lessons are added.
+  useEffect(() => {
+    if (earnedKey) rememberBadges(earnedKey.split(","));
+  }, [earnedKey]);
   const known = Object.values(s.cards).filter((b) => b >= 1).length;
 
   const R = 74,
@@ -120,7 +131,7 @@ export default function DashboardClient({
               <span>day streak</span>
             </div>
             <div className="tile-stat pop">
-              <b>{s.done.length}</b>
+              <b>{doneCount}</b>
               <span>lessons done</span>
             </div>
             <div className="tile-stat pop">

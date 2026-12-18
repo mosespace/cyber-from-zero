@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
+import BackToTop from "@/components/BackToTop";
 import ServiceWorker from "@/components/ServiceWorker";
 import Header from "@/components/Header";
 import { getModules } from "@/lib/content";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ServiceWorker />
         <Header items={items} />
         <main>{children}</main>
+        <BackToTop />
       </body>
     </html>
   );

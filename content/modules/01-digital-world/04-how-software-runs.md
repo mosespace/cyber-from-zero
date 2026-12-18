@@ -1,6 +1,7 @@
 ---
 title: How Software Runs
 summary: From the code a person writes to the program on your screen, and where bugs sneak in.
+added: 2026-12-18
 ---
 
 Every app on your phone started as text written by a person. This lesson follows that text on its way to becoming a running program.

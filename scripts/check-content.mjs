@@ -37,6 +37,22 @@ function frontMatter(file) {
 const modulesDir = path.join(root, "content", "modules");
 const moduleSlugs = [];
 
+// What has already been released (see scripts/lock-content.mjs). Progress is saved against these slugs.
+const releasedFile = path.join(root, "content", "released.json");
+const released = fs.existsSync(releasedFile)
+  ? JSON.parse(fs.readFileSync(releasedFile, "utf8")).modules
+  : {};
+const LEVELS = ["Beginner", "Intermediate", "Advanced"];
+const checkAdded = (file, data, isReleased) => {
+  if (data.added !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(data.added))
+    fail(file, `"added" must look like 2026-12-18 (year-month-day)`);
+  if (!isReleased && !data.added)
+    fail(
+      file,
+      `this is new content. Add "added: ${new Date().toISOString().slice(0, 10)}" to the front matter so it is marked New for learners`,
+    );
+};
+
 for (const dir of fs
   .readdirSync(modulesDir, { withFileTypes: true })
   .filter((d) => d.isDirectory())) {
@@ -51,6 +67,11 @@ for (const dir of fs
     const fm = frontMatter(idx);
     for (const k of ["title", "color", "level", "blurb"])
       if (fm && !fm.data[k]) fail(idx, `front matter is missing "${k}"`);
+    if (fm) {
+      if (fm.data.level && !LEVELS.includes(fm.data.level))
+        fail(idx, `level must be one of: ${LEVELS.join(", ")}`);
+      checkAdded(idx, fm.data, dir.name.replace(/^\d+-/, "") in released);
+    }
   }
 
   for (const f of fs.readdirSync(base).filter((x) => /^\d+-.*\.md$/.test(x))) {
@@ -59,6 +80,12 @@ for (const dir of fs
     if (!fm) continue;
     for (const k of ["title", "summary"])
       if (!fm.data[k]) fail(file, `front matter is missing "${k}"`);
+    const modSlug = dir.name.replace(/^\d+-/, "");
+    checkAdded(
+      file,
+      fm.data,
+      (released[modSlug] ?? []).includes(f.replace(/^\d+-/, "").replace(/\.md$/, "")),
+    );
     if (/^# /m.test(fm.body))
       fail(file, 'use "##" for headings, not "#" (the page title comes from the front matter)');
     if (!/^## Remember\s*$/m.test(fm.body))
@@ -106,6 +133,28 @@ for (const [dir, keys] of [
     if (dir === "labs" && fm.data.module && !moduleSlugs.includes(fm.data.module))
       fail(file, `unknown module "${fm.data.module}"`);
   }
+}
+
+// A released module or lesson must still exist under the same name, or learners lose their progress.
+for (const [mod, lessons] of Object.entries(released)) {
+  if (!moduleSlugs.includes(mod)) {
+    fail(
+      releasedFile,
+      `module "${mod}" was released but is gone. Renaming or deleting it wipes learners' progress. Keep its folder name (the number may change)`,
+    );
+    continue;
+  }
+  const dir = fs.readdirSync(modulesDir).find((d) => d.replace(/^\d+-/, "") === mod);
+  const have = fs
+    .readdirSync(path.join(modulesDir, dir))
+    .filter((f) => /^\d+-.*\.md$/.test(f))
+    .map((f) => f.replace(/^\d+-/, "").replace(/\.md$/, ""));
+  for (const l of lessons)
+    if (!have.includes(l))
+      fail(
+        releasedFile,
+        `lesson "${mod}/${l}" was released but is gone. Renaming or deleting it wipes learners' progress. Keep the file name (the number may change)`,
+      );
 }
 
 const glossary = fs.readFileSync(path.join(root, "src", "data", "glossary.ts"), "utf8");
