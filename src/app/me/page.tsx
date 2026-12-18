@@ -11,6 +11,9 @@ export default function Me() {
     color: m.color,
     ids: m.lessons.map((l) => `${m.slug}/${l.slug}`),
   }));
+  const titles = Object.fromEntries(
+    getModules().flatMap((m) => m.lessons.map((l) => [`${m.slug}/${l.slug}`, l.title])),
+  );
   return (
     <div className="container">
       <div className="page-head">
@@ -19,7 +22,7 @@ export default function Me() {
         </span>
         <h1>Your progress</h1>
       </div>
-      <DashboardClient modules={mods} />
+      <DashboardClient modules={mods} titles={titles} />
       <div style={{ height: 90 }} />
     </div>
   );

@@ -38,7 +38,7 @@ It is built to be **learned from**, not just read:
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/quiz.png" alt="A module quiz showing a correct answer with an explanation"><br><sub><b>Quizzes.</b> One question at a time with an instant explanation.</sub></td>
-    <td width="50%"><img src="docs/screenshots/flashcards.png" alt="A flipped flashcard showing the definition of a security term"><br><sub><b>Flashcards.</b> 58 plain-English terms. Words you miss come back first.</sub></td>
+    <td width="50%"><img src="docs/screenshots/flashcards.png" alt="A flipped flashcard showing the definition of a security term"><br><sub><b>Flashcards.</b> 68 plain-English terms. Words you miss come back first.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/dashboard.png" alt="The progress dashboard with level, streak, weekly activity and badges"><br><sub><b>Dashboard.</b> Level, streak, weekly activity and badges.</sub></td>
@@ -73,7 +73,7 @@ It is built to be **learned from**, not just read:
 | 9   | Ethical Hacking and Pentesting           | Intermediate | The attack phases, tools, practising legally                   |
 | 10  | Incident Response and Your Career        | Advanced     | Incident response, law and ethics, career path                 |
 
-Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **58 glossary terms** and **40 audio narrations**. A 10 week [study plan](docs/STUDY-PLAN.md) is included.
+Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **68 glossary terms** and **40 audio narrations** (the 10 newest lessons are text-only until someone records them). A 10 week [study plan](docs/STUDY-PLAN.md) is included.
 
 ## Features
 
@@ -81,6 +81,7 @@ Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **
 - **Narrated audio** for every lesson and module overview, with seek and speed control
 - **Practice mode**: a mixed 10-question challenge or one module at a time, with explanations
 - **Flashcards** that bring back the words you miss, and a searchable **glossary**
+- **My notes and Save for later** on every lesson, plus a **backup file** you can download and restore
 - **XP, levels, day streaks and 8 badges**, saved in your browser only (no accounts, no tracking)
 - **Interactive widgets**: a Caesar cipher playground and a password strength meter
 - **SVG diagrams** drawn in code: CIA triad, OSI layers, HTTP flow, password cracking time and more

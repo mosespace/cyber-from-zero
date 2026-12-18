@@ -9,10 +9,21 @@ export type State = {
   quiz: Record<string, number>; // best score per quiz key
   cards: Record<string, number>; // flashcard box 0-4 per term
   awarded: string[]; // one-time XP rewards already given
+  notes: Record<string, string>; // your own notes per lesson id
+  saved: string[]; // lessons bookmarked for later
 };
 
 const KEY = "cfz-v2";
-const EMPTY: State = { done: [], xp: 0, days: [], quiz: {}, cards: {}, awarded: [] };
+const EMPTY: State = {
+  done: [],
+  xp: 0,
+  days: [],
+  quiz: {},
+  cards: {},
+  awarded: [],
+  notes: {},
+  saved: [],
+};
 
 let cache: { raw: string | null; state: State } | null = null;
 const listeners = new Set<() => void>();
@@ -98,6 +109,63 @@ export function reviewCard(term: string, known: boolean) {
   const s = load();
   const box = known ? Math.min((s.cards[term] ?? 0) + 1, 4) : 0;
   save(touch(award({ ...s, cards: { ...s.cards, [term]: box } }, `card:${term}`, known ? 2 : 0)));
+}
+
+/** Saves a note for a lesson. An empty note removes it. */
+export function setNote(id: string, text: string) {
+  const s = load();
+  const notes = { ...s.notes };
+  if (text.trim()) notes[id] = text.slice(0, 5000);
+  else delete notes[id];
+  save({ ...s, notes });
+}
+
+export function toggleSaved(id: string) {
+  const s = load();
+  save({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] });
+}
+
+const isStrings = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((x) => typeof x === "string");
+const isNumberMap = (v: unknown): v is Record<string, number> =>
+  !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "number");
+const isStringMap = (v: unknown): v is Record<string, string> =>
+  !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "string");
+
+/** The progress backup file as text. */
+export function exportProgress() {
+  return JSON.stringify({ app: "cyber-from-zero", version: 2, ...load() }, null, 2);
+}
+
+/** Restores a backup. Returns an error message, or null when it worked. */
+export function importProgress(text: string): string | null {
+  let d: Record<string, unknown>;
+  try {
+    d = JSON.parse(text);
+  } catch {
+    return "That file is not a valid backup.";
+  }
+  if (d?.app !== "cyber-from-zero") return "That file is not a Cyber From Zero backup.";
+  if (
+    !isStrings(d.done) ||
+    !isStrings(d.days) ||
+    !isStrings(d.awarded) ||
+    !isNumberMap(d.quiz) ||
+    !isNumberMap(d.cards) ||
+    typeof d.xp !== "number"
+  )
+    return "The backup file is damaged.";
+  save({
+    done: d.done,
+    days: d.days,
+    awarded: d.awarded,
+    quiz: d.quiz,
+    cards: d.cards,
+    xp: d.xp,
+    notes: isStringMap(d.notes) ? d.notes : {},
+    saved: isStrings(d.saved) ? d.saved : [],
+  });
+  return null;
 }
 
 export function resetAll() {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -23,7 +23,10 @@ export const metadata: Metadata = {
   title: { default: "Cyber From Zero", template: "%s · Cyber From Zero" },
   description:
     "Learn cybersecurity from zero. Free lessons in simple English with audio, quizzes, flashcards and a learning path.",
+  appleWebApp: { capable: true, title: "Cyber From Zero", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#16162b", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const mods = getModules();
