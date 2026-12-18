@@ -2,19 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  async headers() {
-    return [
-      {
-        // The browser must re-check the worker on every visit so updates arrive quickly.
-        source: "/sw.js",
-        headers: [
-          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
-          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
-          { key: "Service-Worker-Allowed", value: "/" },
-        ],
-      },
-    ];
-  },
+  // The whole site is pre-rendered, so we ship plain files (in `out/`) that any static host can serve.
+  // Response headers therefore live in public/_headers, not here.
+  output: "export",
 };
 
 export default nextConfig;

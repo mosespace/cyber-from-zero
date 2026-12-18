@@ -1,0 +1,11 @@
+{
+  // Deploys the static export in ./out to Cloudflare (Workers static assets). Run `npm run deploy`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cfz",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // Unknown URLs get out/404.html with a real 404 status.
+    "not_found_handling": "404-page",
+  },
+}

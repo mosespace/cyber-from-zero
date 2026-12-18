@@ -6,3 +6,7 @@ out
 next-env.d.ts
 *.tsbuildinfo
 .env*.local
+
+# cloudflare
+.wrangler
+.dev.vars

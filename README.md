@@ -131,6 +131,38 @@ VOICE=en-US-AndrewNeural npm run audio       # try another voice
 
 The default voice is `en-US-AvaNeural`. Files are written to `public/audio/`. The script reads the TypeScript content loader directly, so it needs **Node.js 22.18 or newer**.
 
+## Deploy to Cloudflare
+
+The site is fully static, so it deploys as plain files with Cloudflare's static assets (no server code). The project is named **`cfz`**, so the address is `cfz.<your-subdomain>.workers.dev`.
+
+```bash
+npm install
+npx wrangler login      # once, opens your browser
+npm run preview         # build, then test locally in Cloudflare's runtime
+npm run deploy          # build and publish (run this once by hand to create the project)
+```
+
+`wrangler.jsonc` sets the project name and points to the `out/` folder. Response headers (caching, security, the service worker) live in `public/_headers`.
+
+### Automatic deploys and pull request previews
+
+Connect the repository to the `cfz` project and Cloudflare does the rest (Workers Builds). No tokens or secrets are needed in GitHub.
+
+1. Run `npm run deploy` by hand once so the `cfz` project exists.
+2. In Cloudflare, open Workers & Pages → `cfz` → Settings → Builds → **Connect** and pick this repository.
+3. Use these commands:
+
+   | Setting                          | Value                          |
+   | -------------------------------- | ------------------------------ |
+   | Build command                    | `npm run build`                |
+   | Deploy command                   | `npx wrangler deploy`          |
+   | Non-production branch deploy cmd | `npx wrangler versions upload` |
+   | Production branch                | `main`                         |
+
+Every merge to `main` goes live. Every pull request gets a preview build, and Cloudflare comments the link on the pull request, so reviewers can click through the change before it reaches `main`. The normal CI checks in `.github/workflows/ci.yml` still run on every pull request.
+
+To use your own domain, add it under Workers & Pages → `cfz` → Settings → Domains.
+
 ## Project structure
 
 ```
