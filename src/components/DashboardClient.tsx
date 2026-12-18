@@ -16,6 +16,7 @@ import {
 } from "@/lib/store";
 import { Circle, Flame, Square, Star, Triangle } from "./shapes";
 import ModuleIcon from "./ModuleIcon";
+import OfflineDownload from "./OfflineDownload";
 import ProgressBar from "./ProgressBar";
 
 const SHAPES = { circle: Circle, star: Star, tri: Triangle, square: Square };
@@ -23,9 +24,11 @@ const SHAPES = { circle: Circle, star: Star, tri: Triangle, square: Square };
 export default function DashboardClient({
   modules,
   titles,
+  offlineUrls,
 }: {
   modules: ModuleIds[];
   titles: Record<string, string>;
+  offlineUrls: string[];
 }) {
   const s = useStore();
   const [confirm, setConfirm] = useState(false);
@@ -219,6 +222,10 @@ export default function DashboardClient({
       <p role="status" className="backup-note">
         {msg}
       </p>
+      <h2 className="section-title" style={{ marginTop: 56 }}>
+        Offline
+      </h2>
+      <OfflineDownload urls={offlineUrls} />
       <div style={{ marginTop: 40 }}>
         {confirm ? (
           <>

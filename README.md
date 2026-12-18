@@ -82,6 +82,7 @@ Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **
 - **Practice mode**: a mixed 10-question challenge or one module at a time, with explanations
 - **Flashcards** that bring back the words you miss, and a searchable **glossary**
 - **My notes and Save for later** on every lesson, plus a **backup file** you can download and restore
+- **Installable and offline-ready:** add it to your home screen, and press "Download for offline" on the progress page to read every lesson without internet (narration audio still needs a connection)
 - **XP, levels, day streaks and 8 badges**, saved in your browser only (no accounts, no tracking)
 - **Interactive widgets**: a Caesar cipher playground and a password strength meter
 - **SVG diagrams** drawn in code: CIA triad, OSI layers, HTTP flow, password cracking time and more

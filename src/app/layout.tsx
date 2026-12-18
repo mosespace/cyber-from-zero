@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
+import ServiceWorker from "@/components/ServiceWorker";
 import Header from "@/components/Header";
 import { getModules } from "@/lib/content";
 import { getCheatsheets, getLabs } from "@/lib/extras";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${code.variable}`}>
       <body>
+        <ServiceWorker />
         <Header items={items} />
         <main>{children}</main>
       </body>
