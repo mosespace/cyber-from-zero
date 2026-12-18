@@ -20,7 +20,7 @@
 
 - [ ] I read [CONTRIBUTING.md](../CONTRIBUTING.md) and the [Code of Conduct](../CODE_OF_CONDUCT.md)
 - [ ] This PR does one thing
-- [ ] I ran `npm run format` (Prettier)
+- [ ] I ran `pnpm run format` (Prettier)
 - [ ] I agree my contribution is licensed under CC BY 4.0 (content) and MIT (code)
 
 **Content changes**
@@ -33,7 +33,7 @@
 
 **Code changes**
 
-- [ ] `npm run format:check`, `npm run check:content`, `npm run typecheck` and `npm run build` pass
+- [ ] `pnpm run format:check`, `pnpm run check:content`, `pnpm run typecheck` and `pnpm run build` pass
 - [ ] I tried it on a wide and a narrow screen, and with the keyboard
 - [ ] No new dependencies (or I discussed them in an issue first)
 - [ ] No tracking, accounts or network calls added

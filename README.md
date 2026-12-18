@@ -56,7 +56,7 @@ It is built to be **learned from**, not just read:
   <br><sub>It works on phones too.</sub>
 </p>
 
-> The screenshots show demo progress. A fresh visit starts at zero. You can regenerate them with `npm run screenshots` (see below).
+> The screenshots show demo progress. A fresh visit starts at zero. You can regenerate them with `pnpm run screenshots` (see below).
 
 ## What is inside
 
@@ -93,30 +93,30 @@ Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **
 
 ## Quick start
 
-You need **Node.js 20.9 or newer**.
+You need **Node.js 20.9 or newer** and **pnpm**. Run `corepack enable` once and the right pnpm version is picked up from `package.json`.
 
 ```bash
 git clone <your-fork-or-this-repo-url>
 cd cyber-from-zero
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Open <http://localhost:3000>.
 
 ### Scripts
 
-| Command                 | What it does                                                               |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `npm run dev`           | Start the dev server with hot reload                                       |
-| `npm run build`         | Make the production build (also type-checks)                               |
-| `npm start`             | Serve the production build                                                 |
-| `npm run format`        | Format all files with Prettier                                             |
-| `npm run format:check`  | Check formatting without changing files (CI runs this)                     |
-| `npm run typecheck`     | Run TypeScript without building                                            |
-| `npm run check:content` | Check quizzes, lesson front matter, labs and glossary for mistakes         |
-| `npm run audio`         | Record narration for lessons and modules that have none (see below)        |
-| `npm run screenshots`   | Retake the README screenshots (needs `npm run build && npm start` running) |
+| Command                  | What it does                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `pnpm run dev`           | Start the dev server with hot reload                                         |
+| `pnpm run build`         | Make the production build (also type-checks)                                 |
+| `pnpm start`             | Serve the production build                                                   |
+| `pnpm run format`        | Format all files with Prettier                                               |
+| `pnpm run format:check`  | Check formatting without changing files (CI runs this)                       |
+| `pnpm run typecheck`     | Run TypeScript without building                                              |
+| `pnpm run check:content` | Check quizzes, lesson front matter, labs and glossary for mistakes           |
+| `pnpm run audio`         | Record narration for lessons and modules that have none (see below)          |
+| `pnpm run screenshots`   | Retake the README screenshots (needs `pnpm run build && pnpm start` running) |
 
 ### Narrated audio
 
@@ -124,10 +124,10 @@ Audio is recorded with Microsoft's free neural voices through [`edge-tts`](https
 
 ```bash
 pip install edge-tts
-npm run audio                                # record files that are missing
-FORCE=1 npm run audio                        # re-record everything
-ONLY=the-osi-model FORCE=1 npm run audio     # re-record matching files only
-VOICE=en-US-AndrewNeural npm run audio       # try another voice
+pnpm run audio                                # record files that are missing
+FORCE=1 pnpm run audio                        # re-record everything
+ONLY=the-osi-model FORCE=1 pnpm run audio     # re-record matching files only
+VOICE=en-US-AndrewNeural pnpm run audio       # try another voice
 ```
 
 The default voice is `en-US-AvaNeural`. Files are written to `public/audio/`. The script reads the TypeScript content loader directly, so it needs **Node.js 22.18 or newer**.
@@ -137,10 +137,10 @@ The default voice is `en-US-AvaNeural`. Files are written to `public/audio/`. Th
 The site is fully static, so it deploys as plain files with Cloudflare's static assets (no server code). The project is named **`cfz`**, so the address is `cfz.<your-subdomain>.workers.dev`.
 
 ```bash
-npm install
-npx wrangler login      # once, opens your browser
-npm run preview         # build, then test locally in Cloudflare's runtime
-npm run deploy          # build and publish (run this once by hand to create the project)
+pnpm install
+pnpm exec wrangler login      # once, opens your browser
+pnpm run preview         # build, then test locally in Cloudflare's runtime
+pnpm run deploy          # build and publish (run this once by hand to create the project)
 ```
 
 `wrangler.jsonc` sets the project name, points to the `out/` folder and adds one small Worker (`worker/index.js`) for the live count. Response headers (caching, security, the service worker) live in `public/_headers`.
@@ -152,24 +152,24 @@ Each open, visible page keeps a WebSocket to `/api/presence`. One Durable Object
 - A tab that is in the background does not count, and a tab closed means the number drops.
 - To stop one address from inflating the number, each network address counts at most 4 connections. The address is turned into a short one-way fingerprint that lives in memory only while the page is open.
 - Someone with two visible windows counts twice, and a whole classroom behind one address counts as up to 4. It is an honest "roughly how many", not an exact headcount.
-- If the count is unavailable (offline, `npm run dev`, or the Worker is down) nothing is shown. We never display an invented number.
-- Locally, `npm run preview` runs the Worker and the object, so you can see it.
-- The first `npm run deploy` creates the object (the migration in `wrangler.jsonc`). Run it by hand once before pull request previews, because preview uploads cannot create new objects.
+- If the count is unavailable (offline, `pnpm run dev`, or the Worker is down) nothing is shown. We never display an invented number.
+- Locally, `pnpm run preview` runs the Worker and the object, so you can see it.
+- The first `pnpm run deploy` creates the object (the migration in `wrangler.jsonc`). Run it by hand once before pull request previews, because preview uploads cannot create new objects.
 
 ### Automatic deploys and pull request previews
 
 Connect the repository to the `cfz` project and Cloudflare does the rest (Workers Builds). No tokens or secrets are needed in GitHub.
 
-1. Run `npm run deploy` by hand once so the `cfz` project exists.
+1. Run `pnpm run deploy` by hand once so the `cfz` project exists.
 2. In Cloudflare, open Workers & Pages → `cfz` → Settings → Builds → **Connect** and pick this repository.
 3. Use these commands:
 
-   | Setting                          | Value                          |
-   | -------------------------------- | ------------------------------ |
-   | Build command                    | `npm run build`                |
-   | Deploy command                   | `npx wrangler deploy`          |
-   | Non-production branch deploy cmd | `npx wrangler versions upload` |
-   | Production branch                | `main`                         |
+   | Setting                          | Value                                |
+   | -------------------------------- | ------------------------------------ |
+   | Build command                    | `pnpm run build`                     |
+   | Deploy command                   | `pnpm exec wrangler deploy`          |
+   | Non-production branch deploy cmd | `pnpm exec wrangler versions upload` |
+   | Production branch                | `main`                               |
 
 Every merge to `main` goes live. Every pull request gets a preview build, and Cloudflare comments the link on the pull request, so reviewers can click through the change before it reaches `main`. The normal CI checks in `.github/workflows/ci.yml` still run on every pull request.
 

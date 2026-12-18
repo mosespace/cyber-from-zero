@@ -1,9 +1,9 @@
-// Records which modules and lessons have been released: `npm run content:lock`.
+// Records which modules and lessons have been released: `pnpm run content:lock`.
 // Maintainers run this when a release goes out. It only ever ADDS entries.
 //
 // Why: a learner's progress is saved against each lesson's slug (the file name without its number).
 // If a released lesson is renamed or deleted, everyone who finished it silently loses that progress.
-// `npm run check:content` compares the content with content/released.json and fails on any removal.
+// `pnpm run check:content` compares the content with content/released.json and fails on any removal.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -42,7 +42,7 @@ fs.writeFileSync(
   file,
   JSON.stringify(
     {
-      note: "Released modules and lessons. Never rename or delete these: learners' progress is saved against them. Update with `npm run content:lock`.",
+      note: "Released modules and lessons. Never rename or delete these: learners' progress is saved against them. Update with `pnpm run content:lock`.",
       modules,
     },
     null,

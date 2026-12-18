@@ -1,6 +1,6 @@
 {
   // Serves the static export in ./out, plus a tiny Worker for the live "learning now" count.
-  // Deploy with `npm run deploy`.
+  // Deploy with `pnpm run deploy`.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cfz",
   "main": "worker/index.js",

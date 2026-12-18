@@ -1,5 +1,5 @@
 {
-  "note": "Released modules and lessons. Never rename or delete these: learners' progress is saved against them. Update with `npm run content:lock`.",
+  "note": "Released modules and lessons. Never rename or delete these: learners' progress is saved against them. Update with `pnpm run content:lock`.",
   "modules": {
     "digital-world": [
       "what-is-a-computer",

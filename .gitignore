@@ -10,3 +10,7 @@ next-env.d.ts
 # cloudflare
 .wrangler
 .dev.vars
+
+# this project uses pnpm (see pnpm-lock.yaml & pnpm-workspace.yaml); local npm files must not be committed
+package-lock.json
+pnpm-workspace.yaml

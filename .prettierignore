@@ -5,7 +5,7 @@ out
 coverage
 
 # generated or binary files
-package-lock.json
+pnpm-lock.yaml
 public/audio
 docs/screenshots
 next-env.d.ts

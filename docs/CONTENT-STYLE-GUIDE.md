@@ -89,4 +89,4 @@ Aim for **about 300 to 600 words**. The site works out the reading time for you 
 - [ ] Facts are checked and numbers are real or labelled.
 - [ ] It is safe, legal and defensive.
 - [ ] The front matter is complete and the last section is **Remember**.
-- [ ] `npm run format` and `npm run build` pass.
+- [ ] `pnpm run format` and `pnpm run build` pass.

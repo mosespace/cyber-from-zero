@@ -1,4 +1,4 @@
-// Quick checks for contributors: run with `npm run check:content`.
+// Quick checks for contributors: run with `pnpm run check:content`.
 // Catches the most common mistakes in quizzes, lessons, labs and the glossary before a build does.
 import fs from "node:fs";
 import path from "node:path";
