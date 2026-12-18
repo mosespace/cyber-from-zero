@@ -1,7 +1,6 @@
 ---
 title: Users, Accounts and Processes
 summary: Why you should not live as an administrator, and how to see what your system is doing.
-minutes: 6
 ---
 
 Every action on a computer happens as some user. The power of that user decides how much damage a mistake or an attack can do.

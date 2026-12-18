@@ -1,7 +1,6 @@
 ---
 title: Writing a Security Report
 summary: A finding is only useful if the right person understands it and can fix it.
-minutes: 6
 ---
 
 Finding a weakness is half the job. The other half is explaining it so it gets fixed. Professional testers spend a lot of their time writing.

@@ -1,7 +1,6 @@
 ---
 title: Ransomware
 summary: What it does, how it usually gets in, and the simple habits that blunt it.
-minutes: 6
 ---
 
 **Ransomware** is malware that locks your files, or your whole computer, and demands money to unlock them. It hits homes, schools, hospitals and companies.

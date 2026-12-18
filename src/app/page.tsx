@@ -79,6 +79,9 @@ const topics = [
 export default function Home() {
   const mods = getModules();
   const t = totals();
+  const lessonTimes = getModules().flatMap((m) => m.lessons.map((l) => l.minutes));
+  const [shortest, longest] = [Math.min(...lessonTimes), Math.max(...lessonTimes)];
+  const first = getModules()[0]?.lessons[0]?.minutes ?? 1;
   const flat = mods.flatMap((m) =>
     m.lessons.map((l) => ({
       id: `${m.slug}/${l.slug}`,
@@ -166,7 +169,8 @@ export default function Home() {
             <Square size={46} color="#7CCBFF" />
             <h3>Read or listen</h3>
             <p>
-              Each lesson takes 5 to 9 minutes. Read it, or press play and listen like a podcast.
+              Each lesson takes {shortest === longest ? shortest : `${shortest} to ${longest}`}{" "}
+              minutes. Read it, or press play and listen like a podcast.
             </p>
           </div>
           <div className="how pop">
@@ -235,7 +239,9 @@ export default function Home() {
         />
         <Plus color="#7CCBFF" style={{ right: "18%", bottom: 50, width: 56 }} />
         <div className="container" style={{ position: "relative" }}>
-          <h2>Your first lesson takes 6 minutes.</h2>
+          <h2>
+            Your first lesson takes {first} {first === 1 ? "minute" : "minutes"}.
+          </h2>
           <p>No sign-up. No cost. Your progress stays in your browser.</p>
           <Link href="/path" className="btn sun">
             Open the learning path →

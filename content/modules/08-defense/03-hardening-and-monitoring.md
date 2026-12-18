@@ -1,7 +1,6 @@
 ---
 title: Hardening and Monitoring
 summary: Make systems tough, then watch them closely.
-minutes: 7
 ---
 
 ## Hardening: make it tougher

@@ -1,7 +1,6 @@
 ---
 title: DNS and DHCP
 summary: How names turn into addresses, and how your device gets its address in the first place.
-minutes: 6
 ---
 
 Two quiet helpers work every time you go online. One finds the address for a website name. The other gives your device its own address.

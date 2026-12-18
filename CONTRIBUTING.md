@@ -79,7 +79,6 @@ Lessons are in `content/modules/NN-module-name/` and are named `NN-lesson-name.m
 ---
 title: Your Lesson Title
 summary: One sentence that says what the learner will get.
-minutes: 7
 ---
 
 A short, friendly introduction (2 to 3 sentences).
@@ -105,6 +104,7 @@ Something the learner can do in a minute or two.
 
 Rules the site relies on:
 
+- **Do not write a time.** Reading, lab and module times are calculated from your text (`src/lib/duration.ts`), so they are always honest. `npm run check:content` fails if you add `minutes` or `hours`.
 - If a front matter value contains a colon followed by a space (for example a title like
   `Protocols: TCP and UDP`), wrap it in quotes: `title: "Protocols: TCP and UDP"`.
 - The file name's number sets the order. The text after the number becomes the URL.
@@ -154,7 +154,7 @@ name without its number).
 
 ### Add a lab or cheat sheet
 
-- Labs: `content/labs/NN-name.md` with `title`, `summary`, `minutes`, `module` (a module slug) and `level` in the front matter.
+- Labs: `content/labs/NN-name.md` with `title`, `summary`, `module` (a module slug) and `level` in the front matter.
 - Cheat sheets: `content/cheatsheets/name.md` with `title`, `summary` and `color` in the front matter.
 
 Labs must be **safe and legal**: only the learner's own computer, local practice apps or targets that
@@ -165,7 +165,7 @@ explicitly allow testing. See the safety rules below.
 This is a larger change, so please open an issue first. You will need:
 
 1. A folder `content/modules/NN-name/` with `index.md`, lessons and `quiz.json`.
-2. The front matter in `index.md`: `title`, `color`, `level`, `hours`, `blurb`.
+2. The front matter in `index.md`: `title`, `color`, `level`, `blurb`.
 3. An icon case in `src/components/ModuleIcon.tsx` (a simple geometric drawing).
 4. Video search links in `src/data/resources.ts` and glossary terms.
 

@@ -1,7 +1,6 @@
 ---
 title: Logins and Sessions
 summary: How a website remembers who you are, and what can go wrong.
-minutes: 7
 ---
 
 Websites forget you between every request. So after you log in, the site gives your browser a small token to show on each visit. This lesson explains how that works and why it matters.

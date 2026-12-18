@@ -24,6 +24,13 @@ function frontMatter(file) {
     if (/:\s/.test(value) && !/^["']/.test(value))
       fail(file, `front matter value contains ": ", wrap it in quotes: ${line.trim()}`);
   }
+  // Times are worked out from the text (src/lib/duration.ts). A typed number would go out of date.
+  for (const k of ["minutes", "hours"])
+    if (k in data)
+      fail(
+        file,
+        `remove "${k}" from the front matter. Reading and lab times are calculated for you`,
+      );
   return { data, body: m[2] };
 }
 
@@ -42,7 +49,7 @@ for (const dir of fs
   if (!fs.existsSync(idx)) fail(base, "missing index.md");
   else {
     const fm = frontMatter(idx);
-    for (const k of ["title", "color", "level", "hours", "blurb"])
+    for (const k of ["title", "color", "level", "blurb"])
       if (fm && !fm.data[k]) fail(idx, `front matter is missing "${k}"`);
   }
 
@@ -50,7 +57,7 @@ for (const dir of fs
     const file = path.join(base, f);
     const fm = frontMatter(file);
     if (!fm) continue;
-    for (const k of ["title", "summary", "minutes"])
+    for (const k of ["title", "summary"])
       if (!fm.data[k]) fail(file, `front matter is missing "${k}"`);
     if (/^# /m.test(fm.body))
       fail(file, 'use "##" for headings, not "#" (the page title comes from the front matter)');
@@ -86,7 +93,7 @@ for (const dir of fs
 }
 
 for (const [dir, keys] of [
-  ["labs", ["title", "summary", "minutes", "module", "level"]],
+  ["labs", ["title", "summary", "module", "level"]],
   ["cheatsheets", ["title", "summary", "color"]],
 ]) {
   const base = path.join(root, "content", dir);

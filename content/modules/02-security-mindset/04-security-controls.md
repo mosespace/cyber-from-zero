@@ -1,7 +1,6 @@
 ---
 title: Security Controls
 summary: The three kinds of protection, and how they work together before, during and after a problem.
-minutes: 6
 ---
 
 A **control** is anything that reduces risk. A lock on a door is a control. So is a rule that says "visitors must sign in". Security people sort controls so they can see what is missing.

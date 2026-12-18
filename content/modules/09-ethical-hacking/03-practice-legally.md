@@ -1,7 +1,6 @@
 ---
 title: "Practise Legally: CTFs and Labs"
 summary: Safe places to build real skills.
-minutes: 5
 ---
 
 The best way to learn is by doing, and the best places are built for it.

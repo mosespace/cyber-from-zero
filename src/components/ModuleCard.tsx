@@ -1,3 +1,4 @@
+import { formatMinutes } from "@/lib/duration";
 import Link from "next/link";
 import type { Module } from "@/lib/content";
 import ModuleIcon from "./ModuleIcon";
@@ -21,7 +22,7 @@ export default function ModuleCard({ mod }: { mod: Module }) {
       <div className="meta">
         <span className="pill">{mod.level}</span>
         <span className="pill">{mod.lessons.length} lessons</span>
-        <span className="pill">~{mod.hours} h</span>
+        <span className="pill">~{formatMinutes(mod.minutes)}</span>
       </div>
       <ProgressBar ids={mod.lessons.map((l) => `${mod.slug}/${l.slug}`)} color={mod.color} />
     </Link>

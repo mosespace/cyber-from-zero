@@ -1,3 +1,4 @@
+import { formatMinutes } from "@/lib/duration";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -53,7 +54,7 @@ export default async function ModulePage({ params }: Props) {
             <p>{mod.overview}</p>
             <div className="meta">
               <span className="pill">{mod.lessons.length} lessons</span>
-              <span className="pill">~{mod.hours} hours</span>
+              <span className="pill">~{formatMinutes(mod.minutes)}</span>
               <span className="pill">{mod.quiz.length} quiz questions</span>
               {words > 0 && <span className="pill">{words} flashcards</span>}
             </div>

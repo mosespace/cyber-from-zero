@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { slugify } from "./slug.ts";
+import { lessonMinutes, quizMinutes } from "./duration.ts";
 
 const ROOT = path.join(process.cwd(), "content", "modules");
 
@@ -30,7 +31,7 @@ export type Module = {
   title: string;
   color: string;
   level: string;
-  hours: number;
+  minutes: number; // lessons plus the quiz, worked out from the content
   blurb: string;
   overview: string;
   lessons: Lesson[];
@@ -126,7 +127,7 @@ export function getModules(): Module[] {
           order: num(f),
           title: data.title ?? f,
           summary: data.summary ?? "",
-          minutes: Number(data.minutes ?? 5),
+          minutes: lessonMinutes(body),
           plain: `${data.title}. ${toPlainText(body)}`,
           ...splitRemember(body),
         };
@@ -137,13 +138,15 @@ export function getModules(): Module[] {
       ? JSON.parse(fs.readFileSync(quizPath, "utf8"))
       : [];
 
+    const minutes = lessons.reduce((n, l) => n + l.minutes, 0) + quizMinutes(quiz.length);
+
     return {
       slug,
       order: num(dir),
       title: index.data.title ?? slug,
       color: index.data.color ?? "#38bdf8",
       level: index.data.level ?? "Beginner",
-      hours: Number(index.data.hours ?? 2),
+      minutes,
       blurb: index.data.blurb ?? "",
       overview: index.body,
       lessons,
@@ -175,7 +178,6 @@ export function totals() {
   return {
     modules: mods.length,
     lessons: mods.reduce((n, m) => n + m.lessons.length, 0),
-    hours: mods.reduce((n, m) => n + m.hours, 0),
-    minutes: mods.reduce((n, m) => n + m.lessons.reduce((a, l) => a + l.minutes, 0), 0),
+    minutes: mods.reduce((n, m) => n + m.minutes, 0),
   };
 }
