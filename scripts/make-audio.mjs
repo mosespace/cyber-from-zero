@@ -2,10 +2,10 @@
 // Microsoft's neural voices through the free `edge-tts` tool.
 //
 //   pip install edge-tts
-//   npm run audio              (skips files that already exist)
-//   FORCE=1 npm run audio      (re-record everything)
-//   ONLY=the-osi-model FORCE=1 npm run audio   (re-record matching files only)
-//   VOICE=en-US-AndrewNeural npm run audio
+//   pnpm run audio              (skips files that already exist)
+//   FORCE=1 pnpm run audio      (re-record everything)
+//   ONLY=the-osi-model FORCE=1 pnpm run audio   (re-record matching files only)
+//   VOICE=en-US-AndrewNeural pnpm run audio
 //
 // Only the public course text is sent to the speech service.
 import { spawn } from "node:child_process";

@@ -1,0 +1,29 @@
+{
+  // Serves the static export in ./out, plus a tiny Worker for the live "learning now" count.
+  // Deploy with `pnpm run deploy`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cfz",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    // Unknown URLs get out/404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // Only /api/* runs the Worker first. Every page and file is still served straight from the edge.
+    "run_worker_first": ["/api/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "PRESENCE", "class_name": "Presence" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Presence"] }],
+
+  // Pull request previews (`wrangler preview`). Each preview gets its OWN live-count room, so test
+  // visitors never show up in the real number. The Worker reads env.PRESENCE, so the binding must be
+  // repeated here, or a preview fails with error 1101.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "PRESENCE", "class_name": "Presence" }],
+    },
+  },
+}

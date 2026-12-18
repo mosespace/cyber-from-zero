@@ -9,10 +9,23 @@ export type State = {
   quiz: Record<string, number>; // best score per quiz key
   cards: Record<string, number>; // flashcard box 0-4 per term
   awarded: string[]; // one-time XP rewards already given
+  notes: Record<string, string>; // your own notes per lesson id
+  saved: string[]; // lessons bookmarked for later
+  earned: string[]; // badges won once. New lessons never take a badge away
 };
 
 const KEY = "cfz-v2";
-const EMPTY: State = { done: [], xp: 0, days: [], quiz: {}, cards: {}, awarded: [] };
+const EMPTY: State = {
+  done: [],
+  xp: 0,
+  days: [],
+  quiz: {},
+  cards: {},
+  awarded: [],
+  notes: {},
+  saved: [],
+  earned: [],
+};
 
 let cache: { raw: string | null; state: State } | null = null;
 const listeners = new Set<() => void>();
@@ -100,6 +113,82 @@ export function reviewCard(term: string, known: boolean) {
   save(touch(award({ ...s, cards: { ...s.cards, [term]: box } }, `card:${term}`, known ? 2 : 0)));
 }
 
+/** Saves a note for a lesson. An empty note removes it. */
+export function setNote(id: string, text: string) {
+  const s = load();
+  const notes = { ...s.notes };
+  if (text.trim()) notes[id] = text.slice(0, 5000);
+  else delete notes[id];
+  save({ ...s, notes });
+}
+
+export function toggleSaved(id: string) {
+  const s = load();
+  save({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] });
+}
+
+const isStrings = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((x) => typeof x === "string");
+const isNumberMap = (v: unknown): v is Record<string, number> =>
+  !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "number");
+const isStringMap = (v: unknown): v is Record<string, string> =>
+  !!v && typeof v === "object" && Object.values(v).every((x) => typeof x === "string");
+
+/** The progress backup file as text. */
+export function exportProgress() {
+  return JSON.stringify({ app: "cyber-from-zero", version: 2, ...load() }, null, 2);
+}
+
+/** Restores a backup. Returns an error message, or null when it worked. */
+export function importProgress(text: string): string | null {
+  let d: Record<string, unknown>;
+  try {
+    d = JSON.parse(text);
+  } catch {
+    return "That file is not a valid backup.";
+  }
+  if (d?.app !== "cyber-from-zero") return "That file is not a Cyber From Zero backup.";
+  if (
+    !isStrings(d.done) ||
+    !isStrings(d.days) ||
+    !isStrings(d.awarded) ||
+    !isNumberMap(d.quiz) ||
+    !isNumberMap(d.cards) ||
+    typeof d.xp !== "number"
+  )
+    return "The backup file is damaged.";
+  save({
+    done: d.done,
+    days: d.days,
+    awarded: d.awarded,
+    quiz: d.quiz,
+    cards: d.cards,
+    xp: d.xp,
+    notes: isStringMap(d.notes) ? d.notes : {},
+    saved: isStrings(d.saved) ? d.saved : [],
+    earned: isStrings(d.earned) ? d.earned : [],
+  });
+  return null;
+}
+
+/** Remembers badges the learner has won, so adding lessons to the course later never takes them away. */
+export function rememberBadges(ids: string[]) {
+  const s = load();
+  const fresh = ids.filter((id) => !s.earned.includes(id));
+  if (fresh.length) save({ ...s, earned: [...s.earned, ...fresh] });
+}
+
+/**
+ * The lesson to suggest next: the first unfinished one AFTER the furthest lesson the learner has done.
+ * A lesson added earlier in the course later on does not steal their place. If nothing is left ahead,
+ * we go back to the first one they skipped.
+ */
+export function nextLessonId(ids: string[], done: string[]) {
+  const doneSet = new Set(done);
+  const last = ids.reduce((at, id, i) => (doneSet.has(id) ? i : at), -1);
+  return ids.slice(last + 1).find((id) => !doneSet.has(id)) ?? ids.find((id) => !doneSet.has(id));
+}
+
 export function resetAll() {
   save(EMPTY);
 }
@@ -128,12 +217,13 @@ export type ModuleIds = { slug: string; title: string; color: string; ids: strin
 
 export function computeBadges(s: State, mods: ModuleIds[]) {
   const total = mods.reduce((n, m) => n + m.ids.length, 0);
-  const lessons = s.done.length;
+  const every = new Set(mods.flatMap((m) => m.ids));
+  const lessons = s.done.filter((id) => every.has(id)).length; // ignore lessons that were removed or renamed
   const known = Object.values(s.cards).filter((b) => b >= 1).length;
   const perfect = Object.entries(s.quiz).some(([k, v]) => k.startsWith("quiz:") && v >= 5);
   const finished = mods.filter((m) => m.ids.every((id) => s.done.includes(id)));
   const streak = streakOf(s.days);
-  return [
+  const list = [
     {
       id: "first",
       title: "First step",
@@ -199,4 +289,6 @@ export function computeBadges(s: State, mods: ModuleIds[]) {
       earned: total > 0 && lessons >= total,
     },
   ] as const;
+  // A badge stays won, even if lessons are added later and the live numbers no longer reach it.
+  return list.map((b) => ({ ...b, earned: b.earned || s.earned.includes(b.id) }));
 }

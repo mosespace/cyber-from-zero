@@ -42,7 +42,7 @@ Every lesson follows the same shape so learners know what to expect:
 5. **Try it yourself**, when there is something safe to do.
 6. **Remember**: three short bullet points. This becomes the takeaway card.
 
-Aim for **5 to 9 minutes** of reading (about 400 to 700 words).
+Aim for **about 300 to 600 words**. The site works out the reading time for you (150 words a minute), so never type a time. If a lesson needs more than about 5 minutes, split it in two.
 
 ## 5. Facts and numbers
 
@@ -89,4 +89,4 @@ Aim for **5 to 9 minutes** of reading (about 400 to 700 words).
 - [ ] Facts are checked and numbers are real or labelled.
 - [ ] It is safe, legal and defensive.
 - [ ] The front matter is complete and the last section is **Remember**.
-- [ ] `npm run format` and `npm run build` pass.
+- [ ] `pnpm run format` and `pnpm run build` pass.

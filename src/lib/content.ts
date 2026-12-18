@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { slugify } from "./slug.ts";
+import { lessonMinutes, quizMinutes } from "./duration.ts";
 
 const ROOT = path.join(process.cwd(), "content", "modules");
 
@@ -15,6 +16,7 @@ export type Lesson = {
   plain: string;
   headings: { id: string; text: string }[];
   remember: string[];
+  added?: string; // YYYY-MM-DD, set on new content so it can be marked "New"
 };
 
 export type QuizQuestion = {
@@ -30,8 +32,9 @@ export type Module = {
   title: string;
   color: string;
   level: string;
-  hours: number;
+  minutes: number; // lessons plus the quiz, worked out from the content
   blurb: string;
+  added?: string;
   overview: string;
   lessons: Lesson[];
   quiz: QuizQuestion[];
@@ -123,10 +126,11 @@ export function getModules(): Module[] {
         return {
           slug: f.replace(/^\d+-/, "").replace(/\.md$/, ""),
           moduleSlug: slug,
-          order: num(f),
+          order: 0, // set below, once the lessons are sorted
+          added: data.added || undefined,
           title: data.title ?? f,
           summary: data.summary ?? "",
-          minutes: Number(data.minutes ?? 5),
+          minutes: lessonMinutes(body),
           plain: `${data.title}. ${toPlainText(body)}`,
           ...splitRemember(body),
         };
@@ -137,21 +141,36 @@ export function getModules(): Module[] {
       ? JSON.parse(fs.readFileSync(quizPath, "utf8"))
       : [];
 
+    const minutes = lessons.reduce((n, l) => n + l.minutes, 0) + quizMinutes(quiz.length);
+
+    lessons.forEach((l, i) => (l.order = i + 1));
+
     return {
       slug,
-      order: num(dir),
+      order: num(dir), // folder number, only used for sorting below
       title: index.data.title ?? slug,
       color: index.data.color ?? "#38bdf8",
       level: index.data.level ?? "Beginner",
-      hours: Number(index.data.hours ?? 2),
+      minutes,
       blurb: index.data.blurb ?? "",
+      added: index.data.added || undefined,
       overview: index.body,
       lessons,
       quiz,
     };
   });
+  // Beginner modules come first, then Intermediate, then Advanced. Inside a level, the folder number
+  // decides. So a new Beginner module joins the Beginner group instead of landing after the advanced ones.
+  cache.sort((a, b) => levelRank(a.level) - levelRank(b.level) || a.order - b.order);
+  cache.forEach((m, i) => (m.order = i + 1)); // "Module 4" means the 4th one shown, whatever its folder number
   return cache;
 }
+
+export const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
+const levelRank = (level: string) => {
+  const i = LEVELS.findIndex((l) => l.toLowerCase() === level.toLowerCase());
+  return i === -1 ? LEVELS.length : i;
+};
 
 export function getModule(slug: string) {
   return getModules().find((m) => m.slug === slug);
@@ -175,7 +194,6 @@ export function totals() {
   return {
     modules: mods.length,
     lessons: mods.reduce((n, m) => n + m.lessons.length, 0),
-    hours: mods.reduce((n, m) => n + m.hours, 0),
-    minutes: mods.reduce((n, m) => n + m.lessons.reduce((a, l) => a + l.minutes, 0), 0),
+    minutes: mods.reduce((n, m) => n + m.minutes, 0),
   };
 }

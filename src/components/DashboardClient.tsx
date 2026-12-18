@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   computeBadges,
+  exportProgress,
+  importProgress,
   levelOf,
+  rememberBadges,
   resetAll,
   streakOf,
   todayKey,
@@ -14,16 +17,55 @@ import {
 } from "@/lib/store";
 import { Circle, Flame, Square, Star, Triangle } from "./shapes";
 import ModuleIcon from "./ModuleIcon";
+import OfflineDownload from "./OfflineDownload";
 import ProgressBar from "./ProgressBar";
 
 const SHAPES = { circle: Circle, star: Star, tri: Triangle, square: Square };
 
-export default function DashboardClient({ modules }: { modules: ModuleIds[] }) {
+export default function DashboardClient({
+  modules,
+  titles,
+  offlineUrls,
+}: {
+  modules: ModuleIds[];
+  titles: Record<string, string>;
+  offlineUrls: string[];
+}) {
   const s = useStore();
   const [confirm, setConfirm] = useState(false);
+  const [msg, setMsg] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const noted = Object.keys(s.notes).filter((id) => titles[id]);
+  const mine = [...new Set([...s.saved, ...noted])].filter((id) => titles[id]);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([exportProgress()], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyber-from-zero-backup-${todayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMsg("Backup downloaded.");
+  }
+  async function restore(file?: File) {
+    if (!file) return;
+    const err = file.size > 1_000_000 ? "That file is too big." : importProgress(await file.text());
+    setMsg(err ?? "Progress restored.");
+    if (fileRef.current) fileRef.current.value = "";
+  }
   const { level, into } = levelOf(s.xp);
   const streak = streakOf(s.days);
   const badges = computeBadges(s, modules);
+  const everyId = new Set(modules.flatMap((m) => m.ids));
+  const doneCount = s.done.filter((id) => everyId.has(id)).length;
+  const earnedKey = badges
+    .filter((b) => b.earned)
+    .map((b) => b.id)
+    .join();
+  // Keep a record of badges won, so they are never lost when new lessons are added.
+  useEffect(() => {
+    if (earnedKey) rememberBadges(earnedKey.split(","));
+  }, [earnedKey]);
   const known = Object.values(s.cards).filter((b) => b >= 1).length;
 
   const R = 74,
@@ -89,7 +131,7 @@ export default function DashboardClient({ modules }: { modules: ModuleIds[] }) {
               <span>day streak</span>
             </div>
             <div className="tile-stat pop">
-              <b>{s.done.length}</b>
+              <b>{doneCount}</b>
               <span>lessons done</span>
             </div>
             <div className="tile-stat pop">
@@ -114,7 +156,6 @@ export default function DashboardClient({ modules }: { modules: ModuleIds[] }) {
           </div>
         </div>
       </div>
-
       <h2 className="section-title" style={{ marginTop: 56 }}>
         Badges
       </h2>
@@ -130,7 +171,6 @@ export default function DashboardClient({ modules }: { modules: ModuleIds[] }) {
           );
         })}
       </div>
-
       <h2 className="section-title" style={{ marginTop: 56 }}>
         Module progress
       </h2>
@@ -152,8 +192,52 @@ export default function DashboardClient({ modules }: { modules: ModuleIds[] }) {
           </Link>
         ))}
       </div>
-
-      <div style={{ marginTop: 56 }}>
+      {mine.length > 0 && (
+        <>
+          <h2 className="section-title" style={{ marginTop: 56 }}>
+            Saved lessons and notes
+          </h2>
+          <div className="saved-list">
+            {mine.map((id) => (
+              <Link key={id} href={`/learn/${id}`} className="item pop">
+                <b>
+                  {s.saved.includes(id) ? "★ " : ""}
+                  {titles[id]}
+                </b>
+                {s.notes[id] && <p>{s.notes[id]}</p>}
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+      <h2 className="section-title" style={{ marginTop: 56 }}>
+        Backup
+      </h2>
+      <p className="backup-note">
+        Your progress lives in this browser. Download a file to keep it safe or move to another
+        device.
+      </p>
+      <button className="btn small" onClick={download}>
+        Download backup
+      </button>{" "}
+      <button className="btn small" onClick={() => fileRef.current?.click()}>
+        Restore from file
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={(e) => restore(e.target.files?.[0])}
+      />
+      <p role="status" className="backup-note">
+        {msg}
+      </p>
+      <h2 className="section-title" style={{ marginTop: 56 }}>
+        Offline
+      </h2>
+      <OfflineDownload urls={offlineUrls} />
+      <div style={{ marginTop: 40 }}>
         {confirm ? (
           <>
             <b>Delete all progress in this browser? </b>

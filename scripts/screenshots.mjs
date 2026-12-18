@@ -1,7 +1,7 @@
 // Takes the README screenshots with your installed Chrome (no extra packages).
 //
-//   npm run build && npm start        # in one terminal
-//   npm run screenshots               # in another
+//   pnpm run build && pnpm start        # in one terminal
+//   pnpm run screenshots               # in another
 //
 // Set CHROME=/path/to/chrome if Chrome is not found, BASE_URL if the site is not on :3000.
 // The pictures use demo progress (streak, XP, badges) so the dashboard is not empty.

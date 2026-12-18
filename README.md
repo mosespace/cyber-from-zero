@@ -38,7 +38,7 @@ It is built to be **learned from**, not just read:
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/quiz.png" alt="A module quiz showing a correct answer with an explanation"><br><sub><b>Quizzes.</b> One question at a time with an instant explanation.</sub></td>
-    <td width="50%"><img src="docs/screenshots/flashcards.png" alt="A flipped flashcard showing the definition of a security term"><br><sub><b>Flashcards.</b> 58 plain-English terms. Words you miss come back first.</sub></td>
+    <td width="50%"><img src="docs/screenshots/flashcards.png" alt="A flipped flashcard showing the definition of a security term"><br><sub><b>Flashcards.</b> 68 plain-English terms. Words you miss come back first.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/dashboard.png" alt="The progress dashboard with level, streak, weekly activity and badges"><br><sub><b>Dashboard.</b> Level, streak, weekly activity and badges.</sub></td>
@@ -56,7 +56,7 @@ It is built to be **learned from**, not just read:
   <br><sub>It works on phones too.</sub>
 </p>
 
-> The screenshots show demo progress. A fresh visit starts at zero. You can regenerate them with `npm run screenshots` (see below).
+> The screenshots show demo progress. A fresh visit starts at zero. You can regenerate them with `pnpm run screenshots` (see below).
 
 ## What is inside
 
@@ -73,7 +73,7 @@ It is built to be **learned from**, not just read:
 | 9   | Ethical Hacking and Pentesting           | Intermediate | The attack phases, tools, practising legally                   |
 | 10  | Incident Response and Your Career        | Advanced     | Incident response, law and ethics, career path                 |
 
-Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **58 glossary terms** and **40 audio narrations**. A 10-week [study plan](docs/STUDY-PLAN.md) is included.
+Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **68 glossary terms** and **40 audio narrations** (the 10 newest lessons are text-only until someone records them). A 10-week [study plan](docs/STUDY-PLAN.md) is included.
 
 ## Features
 
@@ -81,6 +81,9 @@ Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **
 - **Narrated audio** for every lesson and module overview, with seek and speed control
 - **Practice mode**: a mixed 10-question challenge or one module at a time, with explanations
 - **Flashcards** that bring back the words you miss, and a searchable **glossary**
+- **My notes and Save for later** on every lesson, plus a **backup file** you can download and restore
+- **Installable and offline-ready:** add it to your home screen, and press "Download for offline" on the progress page to read every lesson without internet (narration audio still needs a connection)
+- **A live "learning now" count** with no accounts (see below). It simply hides itself when it cannot be measured
 - **XP, levels, day streaks and 8 badges**, saved in your browser only (no accounts, no tracking)
 - **Interactive widgets**: a Caesar cipher playground and a password strength meter
 - **SVG diagrams** drawn in code: CIA triad, OSI layers, HTTP flow, password cracking time and more
@@ -90,30 +93,30 @@ Plus **10 labs** (one per module), **6 cheat sheets**, **50 quiz questions**, **
 
 ## Quick start
 
-You need **Node.js 20.9 or newer**.
+You need **Node.js 20.9 or newer** and **pnpm**. Run `corepack enable` once and the right pnpm version is picked up from `package.json`.
 
 ```bash
 git clone <your-fork-or-this-repo-url>
 cd cyber-from-zero
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Open <http://localhost:3000>.
 
 ### Scripts
 
-| Command                 | What it does                                                               |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `npm run dev`           | Start the dev server with hot reload                                       |
-| `npm run build`         | Make the production build (also type-checks)                               |
-| `npm start`             | Serve the production build                                                 |
-| `npm run format`        | Format all files with Prettier                                             |
-| `npm run format:check`  | Check formatting without changing files (CI runs this)                     |
-| `npm run typecheck`     | Run TypeScript without building                                            |
-| `npm run check:content` | Check quizzes, lesson front matter, labs and glossary for mistakes         |
-| `npm run audio`         | Record narration for lessons and modules that have none (see below)        |
-| `npm run screenshots`   | Retake the README screenshots (needs `npm run build && npm start` running) |
+| Command                  | What it does                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `pnpm run dev`           | Start the dev server with hot reload                                         |
+| `pnpm run build`         | Make the production build (also type-checks)                                 |
+| `pnpm start`             | Serve the production build                                                   |
+| `pnpm run format`        | Format all files with Prettier                                               |
+| `pnpm run format:check`  | Check formatting without changing files (CI runs this)                       |
+| `pnpm run typecheck`     | Run TypeScript without building                                              |
+| `pnpm run check:content` | Check quizzes, lesson front matter, labs and glossary for mistakes           |
+| `pnpm run audio`         | Record narration for lessons and modules that have none (see below)          |
+| `pnpm run screenshots`   | Retake the README screenshots (needs `pnpm run build && pnpm start` running) |
 
 ### Narrated audio
 
@@ -121,13 +124,58 @@ Audio is recorded with Microsoft's free neural voices through [`edge-tts`](https
 
 ```bash
 pip install edge-tts
-npm run audio                                # record files that are missing
-FORCE=1 npm run audio                        # re-record everything
-ONLY=the-osi-model FORCE=1 npm run audio     # re-record matching files only
-VOICE=en-US-AndrewNeural npm run audio       # try another voice
+pnpm run audio                                # record files that are missing
+FORCE=1 pnpm run audio                        # re-record everything
+ONLY=the-osi-model FORCE=1 pnpm run audio     # re-record matching files only
+VOICE=en-US-AndrewNeural pnpm run audio       # try another voice
 ```
 
 The default voice is `en-US-AvaNeural`. Files are written to `public/audio/`. The script reads the TypeScript content loader directly, so it needs **Node.js 22.18 or newer**.
+
+## Deploy to Cloudflare
+
+The site is fully static, so it deploys as plain files with Cloudflare's static assets (no server code). The project is named **`cfz`**, so the address is `cfz.<your-subdomain>.workers.dev`.
+
+```bash
+pnpm install
+pnpm exec wrangler login      # once, opens your browser
+pnpm run preview         # build, then test locally in Cloudflare's runtime
+pnpm run deploy          # build and publish (run this once by hand to create the project)
+```
+
+`wrangler.jsonc` sets the project name, points to the `out/` folder and adds one small Worker (`worker/index.js`) for the live count. Response headers (caching, security, the service worker) live in `public/_headers`.
+
+### The live "learning now" count
+
+Each open, visible page keeps a WebSocket to `/api/presence`. One Durable Object counts the open connections and shares the number every couple of seconds. It needs no accounts and no cookies, and nothing is saved: there is no database or history, only the number of connections open right now.
+
+- A tab that is in the background does not count, and a tab closed means the number drops.
+- To stop one address from inflating the number, each network address counts at most 4 connections. The address is turned into a short one-way fingerprint that lives in memory only while the page is open.
+- Someone with two visible windows counts twice, and a whole classroom behind one address counts as up to 4. It is an honest "roughly how many", not an exact headcount.
+- If the count is unavailable (offline, `pnpm run dev`, or the Worker is down) nothing is shown. We never display an invented number.
+- Locally, `pnpm run preview` runs the Worker and the object, so you can see it.
+- The first `pnpm run deploy` creates the object (the migration in `wrangler.jsonc`). Every pull request preview gets its own separate object (the `previews` block), so test visitors never change the real number.
+
+### Automatic deploys and pull request previews
+
+Connect the repository to the `cfz` project and Cloudflare does the rest (Workers Builds). No tokens or secrets are needed in GitHub.
+
+1. Run `pnpm run deploy` by hand once so the `cfz` project exists.
+2. In Cloudflare, open Workers & Pages → `cfz` → Settings → Builds → **Connect** and pick this repository.
+3. Use these commands:
+
+   | Setting                          | Value                        |
+   | -------------------------------- | ---------------------------- |
+   | Build command                    | `pnpm run build`             |
+   | Deploy command                   | `pnpm exec wrangler deploy`  |
+   | Non-production branch deploy cmd | `pnpm exec wrangler preview` |
+   | Production branch                | `main`                       |
+
+Use `wrangler preview` (not `wrangler versions upload`) for non-production branches. A preview gets its own isolated storage, while an uploaded version would run against the real production data.
+
+Every merge to `main` goes live. Every pull request gets a preview build, and Cloudflare comments the link on the pull request, so reviewers can click through the change before it reaches `main`. The normal CI checks in `.github/workflows/ci.yml` still run on every pull request.
+
+To use your own domain, add it under Workers & Pages → `cfz` → Settings → Domains.
 
 ## Project structure
 

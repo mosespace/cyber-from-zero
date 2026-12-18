@@ -1,7 +1,6 @@
 ---
 title: What an Operating System Does
 summary: The manager between your apps and the hardware.
-minutes: 6
 ---
 
 The **operating system (OS)** sits between the apps you use and the hardware. Examples: Windows, macOS, Linux, Android, iOS.

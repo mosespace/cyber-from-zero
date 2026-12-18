@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getModules } from "./content";
+import { labMinutes } from "./duration";
 
 const ROOT = path.join(process.cwd(), "content");
 
@@ -42,7 +43,7 @@ function read(dir: "labs" | "cheatsheets"): Extra[] {
         title: data.title ?? f,
         summary: data.summary ?? "",
         body: (m?.[2] ?? raw).trim(),
-        minutes: Number(data.minutes ?? 5),
+        minutes: dir === "labs" ? labMinutes(m?.[2] ?? raw) : 0, // cheat sheets are lookups, not tasks
         level: data.level ?? "Beginner",
         moduleSlug: mod?.slug,
         moduleTitle: mod?.title,

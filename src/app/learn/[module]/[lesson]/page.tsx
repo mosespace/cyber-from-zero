@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
 import { getLesson, getModules, getNeighbours } from "@/lib/content";
 import AudioPlayer from "@/components/AudioPlayer";
 import CompleteButton from "@/components/CompleteButton";
+import LessonTools from "@/components/LessonTools";
 import Markdown from "@/components/Markdown";
 import ReadingProgress from "@/components/ReadingProgress";
 import Toc from "@/components/Toc";
@@ -27,6 +30,9 @@ export default async function LessonPage({ params }: Props) {
   const { mod, lesson } = found;
   const { prev, next } = getNeighbours(mod.slug, lesson.slug);
   const id = `${mod.slug}/${lesson.slug}`;
+  // New lessons may not have a recording yet, so only show the player when the file exists.
+  const audio = `/audio/lessons/${mod.slug}/${lesson.slug}.mp3`;
+  const hasAudio = fs.existsSync(path.join(process.cwd(), "public", audio));
 
   return (
     <div style={{ ["--c" as string]: mod.color }}>
@@ -68,6 +74,8 @@ export default async function LessonPage({ params }: Props) {
               </section>
             )}
 
+            <LessonTools id={id} />
+
             <div className="finish">
               <CompleteButton id={id} />
               <Link href={`/modules/${mod.slug}#quiz`} className="btn">
@@ -94,11 +102,13 @@ export default async function LessonPage({ params }: Props) {
           </article>
 
           <aside className="lesson-aside">
-            <AudioPlayer
-              src={`/audio/lessons/${mod.slug}/${lesson.slug}.mp3`}
-              title="Listen to this lesson"
-              note={`About ${lesson.minutes} minutes`}
-            />
+            {hasAudio && (
+              <AudioPlayer
+                src={audio}
+                title="Listen to this lesson"
+                note={`About ${lesson.minutes} minutes`}
+              />
+            )}
             <Toc items={lesson.headings} />
           </aside>
         </div>

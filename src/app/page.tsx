@@ -1,5 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
 import Link from "next/link";
-import { getModules, totals } from "@/lib/content";
+import { getModules, LEVELS, totals } from "@/lib/content";
+import { getCheatsheets, getLabs } from "@/lib/extras";
+import { formatMinutes } from "@/lib/duration";
+import LivePill from "@/components/LivePill";
+import PasswordMeter from "@/components/widgets/PasswordMeter";
 import { glossary } from "@/data/glossary";
 import ModuleCard from "@/components/ModuleCard";
 import ContinueCard from "@/components/ContinueCard";
@@ -28,7 +34,7 @@ const features = [
   },
   {
     t: "Audio lessons",
-    d: "Every lesson is narrated, so you can learn on the go.",
+    d: "Press play and listen like a podcast, so you can learn on the go.",
     href: "/modules/digital-world",
     c: "#FF9BC9",
     s: <Ring size={36} color="#fff" />,
@@ -63,6 +69,70 @@ const features = [
   },
 ];
 
+/** Counts the narration files that really exist, so the page never promises recordings it does not have. */
+function countAudio(dir = path.join(process.cwd(), "public", "audio")): number {
+  if (!fs.existsSync(dir)) return 0;
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .reduce(
+      (n, e) =>
+        n +
+        (e.isDirectory() ? countAudio(path.join(dir, e.name)) : e.name.endsWith(".mp3") ? 1 : 0),
+      0,
+    );
+}
+
+const levelBlurb: Record<string, string> = {
+  Beginner: "No experience needed. Start here and take your time.",
+  Intermediate: "You know the basics. Now see how attacks and defences really work.",
+  Advanced: "Respond to incidents and plan your career.",
+};
+
+const faq = [
+  {
+    q: "Do I need any experience?",
+    a: "No. The course starts with “what is a computer?” and explains every new word the first time it appears.",
+  },
+  {
+    q: "Is it really free? Do I need an account?",
+    a: "It is free and there are no accounts. Your XP, streak, notes and progress are saved in your own browser. You can download a backup file from the progress page.",
+  },
+  {
+    q: "Is it legal to practise what I learn?",
+    a: "Yes, if you only test things you own or have written permission to test. Every lab uses your own computer or a target that allows it, and the course repeats this often.",
+  },
+  {
+    q: "Can I use it without internet?",
+    a: "Yes. Open Your progress and press “Download for offline”. Lessons, labs and cheat sheets then work without a connection. Audio needs internet.",
+  },
+  {
+    q: "What happens when new lessons are added?",
+    a: "New content gets a “New” tag for 30 days. Your finished lessons and badges stay yours, and “Continue” keeps picking up after the last lesson you did.",
+  },
+  {
+    q: "Can I help improve it?",
+    a: "Please do. Most contributions are just Markdown files. Fixing a typo or adding a quiz question is a great first step.",
+  },
+];
+
+/** Shown after the last level, so its row of cards is never left half empty. */
+const nextSteps = [
+  {
+    t: "Test yourself",
+    d: "A mixed 10-question challenge from every module. Earn XP for each win.",
+    href: "/practice",
+    c: "#27D3A2",
+    k: "Next step",
+  },
+  {
+    t: "Flip some flashcards",
+    d: "The words you miss come back first, so they finally stick.",
+    href: "/flashcards",
+    c: "#B9A2FF",
+    k: "Next step",
+  },
+];
+
 const topics = [
   "Networking",
   "Linux",
@@ -79,6 +149,15 @@ const topics = [
 export default function Home() {
   const mods = getModules();
   const t = totals();
+  const lessonTimes = getModules().flatMap((m) => m.lessons.map((l) => l.minutes));
+  const [shortest, longest] = [Math.min(...lessonTimes), Math.max(...lessonTimes)];
+  const first = getModules()[0]?.lessons[0]?.minutes ?? 1;
+  const labs = getLabs();
+  const sheets = getCheatsheets();
+  const groups = [
+    ...LEVELS.map((level) => ({ level, items: mods.filter((m) => m.level === level) })),
+    { level: "More", items: mods.filter((m) => !(LEVELS as readonly string[]).includes(m.level)) },
+  ].filter((g) => g.items.length);
   const flat = mods.flatMap((m) =>
     m.lessons.map((l) => ({
       id: `${m.slug}/${l.slug}`,
@@ -123,7 +202,7 @@ export default function Home() {
                 <span>lessons</span>
               </div>
               <div>
-                <b>{t.lessons + t.modules}</b>
+                <b>{countAudio()}</b>
                 <span>audio narrations</span>
               </div>
               <div>
@@ -166,7 +245,8 @@ export default function Home() {
             <Square size={46} color="#7CCBFF" />
             <h3>Read or listen</h3>
             <p>
-              Each lesson takes 5 to 9 minutes. Read it, or press play and listen like a podcast.
+              Each lesson takes {shortest === longest ? shortest : `${shortest} to ${longest}`}{" "}
+              minutes. Read it, or press play and listen like a podcast.
             </p>
           </div>
           <div className="how pop">
@@ -188,13 +268,43 @@ export default function Home() {
       </section>
 
       <section className="section container" id="modules">
-        <h2 className="section-title">10 modules, basics to pro</h2>
-        <p className="lede">Follow them in order, or jump to what you are curious about.</p>
-        <div className="mod-grid">
-          {mods.map((m) => (
-            <ModuleCard key={m.slug} mod={m} />
-          ))}
-        </div>
+        <h2 className="section-title">{mods.length} modules, basics to pro</h2>
+        <p className="lede">
+          Follow them in order, or jump to what you are curious about. New modules join the level
+          they belong to, so the course always reads from easy to hard.
+        </p>
+        {groups.map((g) => (
+          <div key={g.level} className="level-group">
+            <h3 className="level-title">
+              {g.level}
+              <span>
+                {g.items.length} {g.items.length === 1 ? "module" : "modules"} ·{" "}
+                {formatMinutes(g.items.reduce((n, m) => n + m.minutes, 0))}
+              </span>
+            </h3>
+            {levelBlurb[g.level] && <p className="level-blurb">{levelBlurb[g.level]}</p>}
+            <div className="mod-grid">
+              {g.items.map((m) => (
+                <ModuleCard key={m.slug} mod={m} />
+              ))}
+              {g === groups[groups.length - 1] &&
+                g.items.length % 3 !== 0 &&
+                nextSteps.slice(0, 3 - (g.items.length % 3)).map((n) => (
+                  <Link
+                    key={n.t}
+                    href={n.href}
+                    className="mod-card next-card pop"
+                    style={{ ["--c" as string]: n.c }}
+                  >
+                    <span className="pill">{n.k}</span>
+                    <h3>{n.t}</h3>
+                    <p>{n.d}</p>
+                    <b className="go">Let’s go →</b>
+                  </Link>
+                ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       <section className="band">
@@ -225,6 +335,70 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="section container" id="try">
+        <div className="split">
+          <div>
+            <h2 className="section-title">Try a lesson idea right now</h2>
+            <p className="lede">
+              How long would it take to guess your password? Type one on the right. It never leaves
+              your browser.
+            </p>
+            <ul className="tips">
+              <li>
+                <b>Length beats tricks.</b> Every extra character multiplies the work for an
+                attacker.
+              </li>
+              <li>
+                <b>Use a passphrase.</b> Four random words are strong and easy to remember.
+              </li>
+              <li>
+                <b>Never reuse one.</b> A password manager remembers them all for you.
+              </li>
+            </ul>
+            <Link href="/modules/cryptography" className="btn">
+              Open the Passwords module →
+            </Link>
+          </div>
+          <div className="try-card pop">
+            <PasswordMeter />
+          </div>
+        </div>
+      </section>
+
+      <section className="section container" id="labs">
+        <h2 className="section-title">Hands-on labs and cheat sheets</h2>
+        <p className="lede">
+          {labs.length} safe labs you can run on your own computer, and {sheets.length} one-page
+          cheat sheets to keep nearby.
+        </p>
+        <div className="lab-strip">
+          {labs.slice(0, 3).map((l) => (
+            <Link key={l.slug} href={`/labs/${l.slug}`} className="lab-mini pop">
+              <small>
+                {l.level} · {l.minutes} min
+              </small>
+              <b>{l.title}</b>
+              <span>{l.summary}</span>
+            </Link>
+          ))}
+        </div>
+        <Link href="/labs" className="btn">
+          See all labs and cheat sheets →
+        </Link>
+      </section>
+
+      <section className="section container" id="faq">
+        <h2 className="section-title">Questions people ask</h2>
+        <div className="faq">
+          {faq.map((f) => (
+            <details key={f.q} className="pop">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <section className="final">
         <Squiggle color="#FFC93C" style={{ left: "6%", top: 40, width: 160 }} />
         <Triangle className="float" color="#FF6B57" style={{ right: "8%", top: 50, width: 90 }} />
@@ -235,8 +409,13 @@ export default function Home() {
         />
         <Plus color="#7CCBFF" style={{ right: "18%", bottom: 50, width: 56 }} />
         <div className="container" style={{ position: "relative" }}>
-          <h2>Your first lesson takes 6 minutes.</h2>
+          <h2>
+            Your first lesson takes {first} {first === 1 ? "minute" : "minutes"}.
+          </h2>
           <p>No sign-up. No cost. Your progress stays in your browser.</p>
+          <p>
+            <LivePill />
+          </p>
           <Link href="/path" className="btn sun">
             Open the learning path →
           </Link>

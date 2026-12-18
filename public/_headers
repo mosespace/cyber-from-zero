@@ -1,0 +1,23 @@
+# Cloudflare static assets read this file. Paths are matched against the deployed site.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Built files have a hash in their name, so they can be cached forever.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The browser must re-check the service worker on every visit so updates arrive quickly.
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+
+# Pages are re-checked each time, so a new lesson shows up straight after a deploy.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/audio/*
+  Cache-Control: public, max-age=86400

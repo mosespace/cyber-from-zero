@@ -1,7 +1,6 @@
 ---
 title: The Phases of an Attack
 summary: How a real attack unfolds, step by step.
-minutes: 7
 ---
 
 Attacks follow steps. If defenders can break any one step, the attack fails.

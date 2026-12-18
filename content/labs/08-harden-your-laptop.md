@@ -1,7 +1,6 @@
 ---
 title: Harden Your Laptop
 summary: A 30-minute checklist that makes your computer much harder to attack.
-minutes: 30
 module: defense
 level: Intermediate
 ---

@@ -1,7 +1,6 @@
 ---
 title: Your Career Path
 summary: Jobs, certificates and a 12-month plan.
-minutes: 8
 ---
 
 Cybersecurity has more open jobs than skilled people. You can start with no degree if you build real skills.

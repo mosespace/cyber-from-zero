@@ -1,0 +1,60 @@
+{
+  "note": "Released modules and lessons. Never rename or delete these: learners' progress is saved against them. Update with `pnpm run content:lock`.",
+  "modules": {
+    "digital-world": [
+      "what-is-a-computer",
+      "bits-and-data",
+      "how-the-internet-works",
+      "how-software-runs"
+    ],
+    "security-mindset": [
+      "the-cia-triad",
+      "risk-threats-vulnerabilities",
+      "who-are-the-attackers",
+      "security-controls"
+    ],
+    "networking": [
+      "ip-addresses-and-ports",
+      "protocols-tcp-udp-http",
+      "the-osi-model",
+      "dns-and-dhcp"
+    ],
+    "operating-systems": [
+      "what-an-os-does",
+      "linux-for-beginners",
+      "files-and-permissions",
+      "users-and-processes"
+    ],
+    "cryptography": [
+      "passwords-that-work",
+      "hashing-vs-encryption",
+      "your-first-cipher",
+      "https-and-certificates"
+    ],
+    "threats": ["malware", "phishing", "social-engineering", "ransomware"],
+    "web-security": [
+      "how-websites-talk",
+      "owasp-top-10",
+      "injection-and-xss",
+      "authentication-and-sessions"
+    ],
+    "defense": [
+      "firewalls-and-vpns",
+      "defence-in-depth",
+      "hardening-and-monitoring",
+      "backups-and-recovery"
+    ],
+    "ethical-hacking": [
+      "the-kill-chain",
+      "tools-of-the-trade",
+      "practice-legally",
+      "writing-a-report"
+    ],
+    "response-and-careers": [
+      "incident-response",
+      "law-privacy-ethics",
+      "your-career-path",
+      "building-your-skills"
+    ]
+  }
+}

@@ -256,4 +256,54 @@ export const glossary: Term[] = [
     def: "European privacy law that protects personal data.",
     module: "response-and-careers",
   },
+  {
+    term: "Process",
+    def: "A program that is running right now.",
+    module: "digital-world",
+  },
+  {
+    term: "Library",
+    def: "Code written by someone else that your program borrows.",
+    module: "digital-world",
+  },
+  {
+    term: "Control",
+    def: "Anything that lowers risk, like a lock, a rule or a firewall.",
+    module: "security-mindset",
+  },
+  {
+    term: "DHCP",
+    def: "The helper that gives your device its IP address when it joins a network.",
+    module: "networking",
+  },
+  {
+    term: "TLS",
+    def: "The technology that makes HTTPS private. It starts with a handshake.",
+    module: "cryptography",
+  },
+  {
+    term: "Certificate",
+    def: "A digital ID card that proves a website is who it says it is.",
+    module: "cryptography",
+  },
+  {
+    term: "Session",
+    def: "The time after you log in, when the site remembers who you are.",
+    module: "web-security",
+  },
+  {
+    term: "Credential stuffing",
+    def: "Trying passwords leaked from one site on many other sites.",
+    module: "web-security",
+  },
+  {
+    term: "3-2-1 rule",
+    def: "Keep 3 copies, on 2 kinds of storage, with 1 kept somewhere else.",
+    module: "defense",
+  },
+  {
+    term: "Scope",
+    def: "The list of systems you are allowed to test.",
+    module: "ethical-hacking",
+  },
 ];

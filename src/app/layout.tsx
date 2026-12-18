@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
+import BackToTop from "@/components/BackToTop";
+import ServiceWorker from "@/components/ServiceWorker";
 import Header from "@/components/Header";
 import { getModules } from "@/lib/content";
 import { getCheatsheets, getLabs } from "@/lib/extras";
@@ -23,7 +25,10 @@ export const metadata: Metadata = {
   title: { default: "Cyber From Zero", template: "%s · Cyber From Zero" },
   description:
     "Learn cybersecurity from zero. Free lessons in simple English with audio, quizzes, flashcards and a learning path.",
+  appleWebApp: { capable: true, title: "Cyber From Zero", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#16162b", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const mods = getModules();
@@ -56,8 +61,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${code.variable}`}>
       <body>
+        <ServiceWorker />
         <Header items={items} />
         <main>{children}</main>
+        <BackToTop />
       </body>
     </html>
   );
